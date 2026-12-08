@@ -1012,6 +1012,14 @@ class UI:
             else:
                 s.pend[t] = False
         else:
+            rivals = [o for o in s.tws if t.group and o is not t and o.group == t.group]
+            busy = [o for o in rivals if o.state is True and s.pend.get(o) is not False]
+            if busy:
+                s.say('P-chan', T('say.group', name=busy[0].label), 'bad')
+                return
+            for o in rivals:
+                if s.pend.get(o) is True:
+                    del s.pend[o]
             s.pend[t] = True
 
     def recommend(s, cats):
@@ -1024,6 +1032,8 @@ class UI:
 
     def selectAll(s, cats):
         ts = [t for t in s.tws if t.cat in cats and not t.action and t.state is False]
+        taken = {o.group for o in s.tws if o.group and o.state is True}
+        ts = [t for i, t in enumerate(ts) if not t.group or (t.group not in taken and all(o.group != t.group for o in ts[:i]))]
         if not ts:
             s.say('P-chan', T('say.nothingLeft'))
         elif all(s.pend.get(t) is True for t in ts):
