@@ -774,7 +774,7 @@ class UI:
         s.dialog(lines, title, (), prog=prog)
 
     def rescan(s):
-        s.busy(['scanning your windows...', 'Ame please wait (o_o)'])
+        s.busy(T('scan'))
         probe()
         pfnMap()
         s.realCache.clear()
@@ -782,21 +782,20 @@ class UI:
         for t in s.tws:
             t.refresh()
         known = [t for t in s.tws if not t.action and t.state in (True, False)]
-        s.say('P-chan', f'scanned {len(s.tws)} tweaks: {sum(1 for t in known if t.state is True)} applied, '
-                      f'{sum(1 for t in known if t.state is False)} still needy')
+        s.say('P-chan', T('say.scanned', n=len(s.tws), on=sum(1 for t in known if t.state is True), off=sum(1 for t in known if t.state is False)))
 
     def apply(s):
         if not s.pend:
-            s.say('P-chan', 'nothing queued. press Space on something first (-_-;)')
+            s.say('P-chan', T('say.nothingQueued'))
             return
         if not ADMIN and not DRY:
-            s.wait(['I need admin rights for that, Ame (;_;)', 'Start me through pien.cmd, it elevates itself.'], 'no admin')
+            s.wait(T('noadmin'), T('noadmin.title'))
             return
         lst = sorted(s.pend.items(), key=lambda tw: (s.cats.index(tw[0].cat), tw[0].name))
         if not s.confirmApply(lst):
-            s.say('P-chan', 'ok... maybe later then')
+            s.say('P-chan', T('say.later'))
             return
-        s.say('Ame', f'apply {len(lst)} change(s)', 'cyan')
+        s.say('Ame', T('say.apply', n=len(lst)), 'cyan')
         ok = bad = 0
         reboot = False
         log = []
@@ -804,13 +803,13 @@ class UI:
             s.workDialog(t, i, len(lst), ok, bad, log)
             try:
                 note = doApply(t, w)
-                s.say('P-chan', f"ok: {t.name}" + (f' ({note})' if note else ''), 'on')
-                log.append(('on', f"ok    {'+' if w else '-'} {t.name}"))
+                s.say('P-chan', T('say.ok', name=t.label) + (f' ({note})' if note else ''), 'on')
+                log.append(('on', T('log.ok', sign='+' if w else '-', name=t.label)))
                 ok += 1
                 reboot |= t.reboot or t.cat in ('Services', 'Security', 'Disk', 'Components')
             except Exception as e:
-                s.say('P-chan', f'FAIL: {t.name}: {str(e)[:120]}', 'bad')
-                log.append(('bad', f'FAIL  {t.name}: {str(e)[:80]}'))
+                s.say('P-chan', T('say.fail', name=t.label, e=str(e)[:120]), 'bad')
+                log.append(('bad', T('log.fail', name=t.label, e=str(e)[:80])))
                 bad += 1
         s.workDialog(None, len(lst), len(lst), ok, bad, log)
         time.sleep(0.6)
@@ -822,14 +821,14 @@ class UI:
                     t.state = w
         else:
             s.rescan()
-        summary = f'{ok} ok, {bad} failed ' + ('pien (;_;)' if bad else '(^_^)') + (' [dry run: R shows the real state]' if DRY else '')
-        s.say('P-chan', summary + (' - a reboot would make it all stick' if reboot else ''), 'bad' if bad else 'on')
-        s.wait([summary] + (['a reboot would make it all stick, Ame'] if reboot else []), 'pien...' if bad else 'done')
+        summary = T('sum.bad' if bad else 'sum.ok', ok=ok, bad=bad) + (T('sum.dry') if DRY else '')
+        s.say('P-chan', summary + (T('sum.reboot') if reboot else ''), 'bad' if bad else 'on')
+        s.wait([summary] + ([T('done.reboot')] if reboot else []), T('done.titleBad' if bad else 'done.title'))
 
     def confirmApply(s, lst):
         sel = 0
         s.scr.timeout(3000)
-        ents = [(('+ ' if w else '- ') + t.name, 'on' if w else 'bad') for t, w in lst]
+        ents = [(('+ ' if w else '- ') + t.label, 'on' if w else 'bad') for t, w in lst]
         nOn = sum(1 for _, w in lst if w)
         nRb = sum(1 for t, _ in lst if t.reboot or t.cat in ('Services', 'Security', 'Disk', 'Components'))
         nOne = sum(1 for t, w in lst if w and t.off is None and not t.action)
@@ -845,11 +844,11 @@ class UI:
             h = min(H - 3, shown + 10)
             y0, x0 = (H - h) // 2, (W - w) // 2
             s.overlay(y0, x0, h, w)
-            iy, ix, ih, iw = s.frame(y0, x0, h, w, f"apply {len(lst)} change(s)?{' [DRY RUN]' if DRY else ''}", True)
+            iy, ix, ih, iw = s.frame(y0, x0, h, w, T('confirm.title', n=len(lst)) + (f" [{T('dry')}]" if DRY else ''), True)
             s.put(iy + 1, ix + 2, T('count.apply', n=nOn), s.a('on'))
-            s.put(iy + 1, ix + 18, f'-{len(lst) - nOn} to revert', s.a('bad' if len(lst) - nOn else 'dim'))
-            s.put(iy + 1, ix + 36, f'{nRb} want a reboot', s.a('pend' if nRb else 'dim'))
-            s.put(iy + 2, ix + 2, f'{nOne} of them are one-way, no undo' if nOne else 'everything here can be undone', s.a('bad' if nOne else 'dim'), iw - 4)
+            s.put(iy + 1, ix + 18, T('count.revert', n=len(lst) - nOn), s.a('bad' if len(lst) - nOn else 'dim'))
+            s.put(iy + 1, ix + 36, T('confirm.reboot', n=nRb), s.a('pend' if nRb else 'dim'))
+            s.put(iy + 2, ix + 2, T('confirm.oneway', n=nOne) if nOne else T('confirm.undoable'), s.a('bad' if nOne else 'dim'), iw - 4)
             hidden = 0
             for k, (e, col) in enumerate(ents):
                 c, r = divmod(k, rows)
@@ -858,8 +857,8 @@ class UI:
                     continue
                 s.put(iy + 4 + r, ix + 2 + c * colw, e[:colw - 1], s.a(col))
             if hidden:
-                s.put(iy + 4 + shown, ix + 2, f'... and {hidden} more', s.a('dim'))
-            labs = ['[ Go! ]', '[ Cancel ]']
+                s.put(iy + 4 + shown, ix + 2, T('more', n=hidden), s.a('dim'))
+            labs = T('confirm.btns')
             bx = ix + (iw - sum(len(l) + 2 for l in labs) + 2) // 2
             for i, l in enumerate(labs):
                 s.put(iy + ih - 2, bx, l, s.a('btnAct' if i == sel else 'btn'))
@@ -902,25 +901,25 @@ class UI:
         H, W = s.scr.getmaxyx()
         y0, x0, h, w, aw, art = s.workGeom(H, W)
         s.overlay(y0, x0, h, w)
-        iy, ix, ih, iw = s.frame(y0, x0, h, w, f"pien.exe - working {min(i, n)}/{n}{' [DRY RUN]' if DRY else ''}", True,
-                                 ('art: ' + s.work.credit[0]) if s.work.credit and mascotMode(s.mmode) != 'off' else '')
+        iy, ix, ih, iw = s.frame(y0, x0, h, w, T('work.title', i=min(i, n), n=n) + (f" [{T('dry')}]" if DRY else ''), True,
+                                 T('art', who=s.work.credit[0]) if s.work.credit and mascotMode(s.mmode) != 'off' else '')
         for r in range(ih):
             s.put(iy + r, ix + aw + 3, '│', s.a('dark'))
         rx, rw = ix + aw + 5, iw - aw - 7
         y = iy + 1
-        s.put(y, rx, 'P-chan is working on it...' if t else 'all done! (^_^)', s.a('pink'))
+        s.put(y, rx, T('work.busy' if t else 'work.done'), s.a('pink'))
         y += 2
         if t:
-            s.put(y, rx, t.name, s.a('cyan') | curses.A_BOLD, rw)
-            s.put(y + 1, rx, f'[{t.cat}]', s.a('dim'), rw)
+            s.put(y, rx, t.label, s.a('cyan') | curses.A_BOLD, rw)
+            s.put(y + 1, rx, f'[{catName(t.cat)}]', s.a('dim'), rw)
         y += 3
         pct = (i - 1) * 100 // n if t else 100
         s.bar(y, rx, pct, max(10, rw - 6), 'on')
         s.put(y, rx + max(10, rw - 6) + 1, f'{pct:3d}%', s.a('on'))
         y += 2
-        s.put(y, rx, f'{ok} ok', s.a('on'))
-        s.put(y, rx + 9, f'{bad} failed', s.a('bad' if bad else 'dim'))
-        s.put(y, rx + 21, f'{n - i + (1 if t else 0)} left', s.a('dim'))
+        s.put(y, rx, T('work.ok', n=ok), s.a('on'))
+        s.put(y, rx + 9, T('work.failed', n=bad), s.a('bad' if bad else 'dim'))
+        s.put(y, rx + 21, T('work.left', n=n - i + (1 if t else 0)), s.a('dim'))
         y += 2
         room = iy + ih - 1 - y
         for k, (col, line) in enumerate(log[-room:] if room > 0 else []):
@@ -940,10 +939,10 @@ class UI:
         elif t.action:
             s.pend[t] = True
         elif t.state == NA:
-            s.say('P-chan', f'{t.name}: not on this system')
+            s.say('P-chan', T('say.na', name=t.label))
         elif t.state is True:
             if t.off is None and not DRY:
-                s.say('P-chan', f'{t.name}: one-way, I cannot undo that (;_;)', 'bad')
+                s.say('P-chan', T('say.oneway', name=t.label), 'bad')
             else:
                 s.pend[t] = False
         else:
@@ -955,21 +954,21 @@ class UI:
             if t.cat in cats and t.rec and not t.action and t.state is False and t not in s.pend:
                 s.pend[t] = True
                 n += 1
-        s.say('P-chan', f'queued {n} recommended tweak(s)' + (' (^_^)' if n else ''))
+        s.say('P-chan', T('say.recommended' if n else 'say.recommended0', n=n))
 
     def selectAll(s, cats):
         ts = [t for t in s.tws if t.cat in cats and not t.action and t.state is False]
         if not ts:
-            s.say('P-chan', 'nothing left to select here (^_^)')
+            s.say('P-chan', T('say.nothingLeft'))
         elif all(s.pend.get(t) is True for t in ts):
             for t in ts:
                 s.pend.pop(t, None)
-            s.say('P-chan', f'unselected {len(ts)} tweak(s)')
+            s.say('P-chan', T('say.unselected', n=len(ts)))
         else:
             for t in ts:
                 s.pend[t] = True
             opt = sum(1 for t in ts if not t.rec)
-            s.say('P-chan', f'selected {len(ts)} tweak(s)' + (f', {opt} of them optional - check before GO' if opt else ''), 'pend' if opt else 'text')
+            s.say('P-chan', T('say.selectedOpt' if opt else 'say.selected', n=len(ts), opt=opt), 'pend' if opt else 'text')
 
     def prompt(s, title, label, value=''):
         s.scr.timeout(3000)
