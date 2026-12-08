@@ -18,6 +18,9 @@ GAUGES = ['gauge.bloat', 'gauge.spying', 'gauge.nags']
 FACES = ['(^_^)', '(^_^)', '(o_o)', '(-_-;)', '(;_;)', 'pien (;_;)']
 
 
+TB = 3
+
+
 TABS = [('menu', '≡ ', None), ('tweaks', '', 'tweaks'), ('about', '♥ ', 'stats'), ('logs', '', 'chat'), ('help', '? ', None)]
 
 
@@ -177,7 +180,7 @@ class UI:
         while True:
             H, W = s.scr.getmaxyx()
             h = len(acts) + 4
-            s.dialog([f' {n}' for n, _ in acts], T('menu.title'), (), hl=sel, at=(max(1, H - 1 - h - 1), 0), lineZones=True)
+            s.dialog([f' {n}' for n, _ in acts], T('menu.title'), (), hl=sel, at=(max(1, H - TB - h - 1), 0), lineZones=True)
             k = s.key()
             pick = None
             if k == curses.KEY_MOUSE:
@@ -313,13 +316,14 @@ class UI:
         return y + 1, x + 1, h - 2, w - 2
 
     def layout(s, H, W):
-        s.small = not (W >= 100 and H >= 24)
+        s.small = not (W >= 100 and H >= 22 + TB)
+        wh = H - 2 - TB
         if not s.small:
             sw = 34
             tw = W - sw - 5
-            hs = min(max(13, (H - 3) * 3 // 4), H - 9)
-            return {'tweaks': (1, 1, H - 3, tw), 'stats': (1, tw + 3, hs, sw), 'chat': (hs + 2, tw + 3, H - 4 - hs, sw)}
-        return {s.focus: (1, 1, H - 3, W - 3)}
+            hs = min(max(13, wh * 3 // 4), wh - 6)
+            return {'tweaks': (1, 1, wh, tw), 'stats': (1, tw + 3, hs, sw), 'chat': (hs + 2, tw + 3, wh - 1 - hs, sw)}
+        return {s.focus: (1, 1, wh, W - 3)}
 
     def drawTweaks(s, iy, ix, ih, iw):
         dh = 5
@@ -469,7 +473,7 @@ class UI:
         s.draw(paint=False, flush=False)
         s.dhit = []
         H, W = s.scr.getmaxyx()
-        w, h = min(W - 4, wmax), max(10, H - 5)
+        w, h = min(W - 4, wmax), max(10, H - 4 - TB)
         y0, x0 = 2, (W - w) // 2
         s.modal(y0, x0, h, w)
         s.dhit.append((y0, x0, h, w, ('dialog',)))
@@ -586,14 +590,20 @@ class UI:
                 s.say('P-chan', T('say.unqueued', name=t.label))
 
     def drawTask(s, H, W):
-        y = H - 1
-        s.put(y, 0, ' ' * W, s.a('task'))
+        y0, y = H - TB, H - TB + TB // 2
+        for r in range(y0, H):
+            s.put(r, 0, ' ' * W, s.a('task'))
         x = 0
         for key, ic, win in TABS:
+            if key == 'menu' and s.icons:
+                ic = '   '
+                s.sprites.append((y, x + 1, 2, 1, ('cat', 'start')))
             tab = f" {ic}{T('tab.' + key)} "
             att = s.a('clock') | curses.A_BOLD if key == 'menu' else s.a('taskAct' if win and win == s.focus else 'task')
+            for r in range(y0, H):
+                s.put(r, x, ' ' * len(tab), att)
             s.put(y, x, tab, att)
-            s.zone(y, x, 1, len(tab), 'tab', key)
+            s.zone(y0, x, TB, len(tab), 'tab', key)
             x += len(tab) + 1
         if s.pend:
             s.put(y, x + 1, f" {T('go.queued', n=len(s.pend))} ", s.a('clock'))
@@ -609,11 +619,11 @@ class UI:
         s.dimRect = None
         s.icons = mascotMode(s.mmode) == 'sixel'
         H, W = sc.getmaxyx()
-        if H < 16 or W < 60:
+        if H < 15 + TB or W < 60:
             s.put(0, 0, T('small'), s.a('pink'))
             sc.refresh()
             return
-        for y in range(H - 1):
+        for y in range(H - TB):
             o = (y * 11) % len(DESK)
             s.put(y, 0, ((DESK * (W // len(DESK) + 2))[o:o + W]), s.a('desk'))
         rects = s.layout(H, W)
