@@ -1,6 +1,7 @@
 {
   "cat": "Pienify!",
   "persistent": true,
+  "tags": ["wizard"],
   "tweaks": [
     {"type": "code", "name": "\"pien\" command"},
     {"type": "code", "name": "Start menu shortcut"}

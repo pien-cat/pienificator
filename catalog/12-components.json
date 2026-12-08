@@ -1,6 +1,6 @@
 {
   "cat": "Components",
-  "tags": ["gauge:bloat"],
+  "tags": ["gauge:bloat", "reboot"],
   "tweaks": [
     {"type": "cap", "name": "Steps Recorder", "cap": "App.StepsRecorder", "exe": "%SystemRoot%\\System32\\psr.exe"},
     {"type": "cap", "name": "Math Recognizer", "cap": "MathRecognizer", "exe": "%ProgramFiles%\\Common Files\\Microsoft Shared\\Ink\\mip.exe"},

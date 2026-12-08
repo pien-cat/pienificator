@@ -1,5 +1,6 @@
 {
   "cat": "Security",
+  "tags": ["reboot"],
   "tweaks": [
     {"type": "svc", "name": "Print Spooler off", "svcs": {"Spooler": "auto"}, "exe": "%SystemRoot%\\System32\\printui.exe"},
     {"type": "svc", "name": "SMB server off", "svcs": {"LanmanServer": "auto"}},

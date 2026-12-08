@@ -1,5 +1,6 @@
 {
   "cat": "Disk",
+  "tags": ["reboot"],
   "tweaks": [
     {"type": "code", "name": "Hibernation off", "exe": "%SystemRoot%\\System32\\powercfg.cpl"},
     {"type": "reg", "name": "Fast startup off", "exe": "%SystemRoot%\\System32\\powercfg.cpl", "vals": [

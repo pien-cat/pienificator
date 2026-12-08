@@ -840,7 +840,7 @@ class UI:
                 s.say('P-chan', T('say.ok', name=t.label) + (f' ({note})' if note else ''), 'on')
                 log.append(('on', T('log.ok', sign='+' if w else '-', name=t.label)))
                 ok += 1
-                reboot |= t.reboot or t.cat in ('Services', 'Security', 'Disk', 'Components')
+                reboot |= t.reboot or 'reboot' in t.tags
             except Exception as e:
                 s.say('P-chan', T('say.fail', name=t.label, e=str(e)[:120]), 'bad')
                 log.append(('bad', T('log.fail', name=t.label, e=str(e)[:80])))
@@ -864,7 +864,7 @@ class UI:
         s.tmo(3000)
         ents = [(('+ ' if w else '- ') + t.label, 'on' if w else 'bad') for t, w in lst]
         nOn = sum(1 for _, w in lst if w)
-        nRb = sum(1 for t, _ in lst if t.reboot or t.cat in ('Services', 'Security', 'Disk', 'Components'))
+        nRb = sum(1 for t, _ in lst if t.reboot or 'reboot' in t.tags)
         nOne = sum(1 for t, w in lst if w and t.off is None and not t.action)
         while True:
             s.draw(paint=False, flush=False)
@@ -1234,7 +1234,7 @@ class UI:
         cfg = loadCfg()
         if DRY or MODE != 'persistent' or cfg.get('wizard'):
             return
-        want = [t for t in s.tws if t.cat == 'Pienify!' and t.state is False and s.ask([T('wiz.add', name=t.label), t.desc], T('wiz.title'))]
+        want = [t for t in s.tws if 'wizard' in t.tags and t.state is False and s.ask([T('wiz.add', name=t.label), t.desc], T('wiz.title'))]
         for t in want:
             try:
                 doApply(t, True)
@@ -1242,7 +1242,7 @@ class UI:
             except Exception as e:
                 s.say('P-chan', T('say.fail', name=t.label, e=e), 'bad')
         for t in s.tws:
-            if t.cat == 'Pienify!':
+            if 'wizard' in t.tags:
                 t.refresh()
         cfg['wizard'] = True
         saveCfg(cfg)
