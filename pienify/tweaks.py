@@ -37,6 +37,7 @@ class Tw:
         s.snap, s.restore = snap, restore
         s.state = s.pkg = s.exe = s.suffix = None
         s.tags = set()
+        s.section, s.group = 'cleaning', None
         s.tr()
 
     def tr(s):
@@ -402,6 +403,7 @@ def build():
             except (KeyError, IndexError, TypeError, ValueError) as x:
                 raise ValueError(f"catalog/{f}: {e.get('name', '?')}: {x!r}") from x
             t.tags = set(c.get('tags', [])) | set(e.get('tags', []))
+            t.section, t.group = c.get('section', 'cleaning'), e.get('group')
             exe = e.get('exe') or c.get('exe')
             t.exe = os.path.expandvars(exe) if exe else None
             out.append(t)
