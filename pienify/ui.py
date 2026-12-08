@@ -18,6 +18,9 @@ GAUGES = ['gauge.bloat', 'gauge.spying', 'gauge.nags']
 FACES = ['(^_^)', '(^_^)', '(o_o)', '(-_-;)', '(;_;)', 'pien (;_;)']
 
 
+TABS = [('menu', '≡ ', None), ('tweaks', '', 'tweaks'), ('about', '♥ ', 'stats'), ('logs', '', 'chat'), ('help', '? ', None)]
+
+
 FLAGS = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'assets', 'flags')
 
 
@@ -142,19 +145,22 @@ class UI:
             s.focus, s.pane, s.ti = 'tweaks', 1, act[1]
             if a0 == 'check' or s.dblClick(('item', s.ci, act[1])):
                 s.toggle(its[act[1]])
-        elif a0 == 'tab' and s.small:
-            s.focus = act[1]
         elif a0 == 'tab':
-            if act[1] == 'stats':
+            key, win = act[1], next(w for k, _, w in TABS if k == act[1])
+            if key == 'menu':
+                return s.startMenu()
+            if key == 'help':
+                s.help()
+            elif s.small:
+                s.focus = win
+            elif key == 'about':
                 s.credits()
-            elif act[1] == 'chat':
+            elif key == 'logs':
                 s.chatView()
             elif s.queueView() == 'go':
                 return 'go'
         elif a0 == 'close' and act[1] == 'tweaks':
             return 'quit'
-        elif a0 == 'start':
-            return s.startMenu()
         elif a0 == 'go':
             return 'go'
         elif a0 == 'pet':
@@ -582,13 +588,12 @@ class UI:
     def drawTask(s, H, W):
         y = H - 1
         s.put(y, 0, ' ' * W, s.a('task'))
-        s.put(y, 0, ' pien ', s.a('clock') | curses.A_BOLD)
-        s.zone(y, 0, 1, 6, 'start')
-        x = 7
-        for n in s.WINS:
-            tab = f' {s.TITLES[n]} '
-            s.put(y, x, tab, s.a('taskAct' if n == s.focus else 'task'))
-            s.zone(y, x, 1, len(tab), 'tab', n)
+        x = 0
+        for key, ic, win in TABS:
+            tab = f" {ic}{T('tab.' + key)} "
+            att = s.a('clock') | curses.A_BOLD if key == 'menu' else s.a('taskAct' if win and win == s.focus else 'task')
+            s.put(y, x, tab, att)
+            s.zone(y, x, 1, len(tab), 'tab', key)
             x += len(tab) + 1
         if s.pend:
             s.put(y, x + 1, f" {T('go.queued', n=len(s.pend))} ", s.a('clock'))
