@@ -1413,6 +1413,70 @@ class UI:
             s.burst = 4
         s.setLang(langs[pick][0])
 
+    def welcome(s):
+        langs = lang.available() or [(lang.CODE, lang.CODE, '')]
+        sel = next((i for i, l in enumerate(langs) if l[0] == lang.CODE), 0)
+        full = s.alwaysMax()
+        s.tmo(3000)
+        try:
+            while True:
+                iy, ix, ih, iw, aw, rx, rw, mode = s.artGeom(T('welcome.title'), T('welcome.foot'), s.guide, 110)
+                lines = s.flow(s.richText(T('welcome')), rw)
+                rows = max(0, ih - 9)
+                s.drawRich(lines, iy + 1, rx, rw, rows)
+                y = iy + 2 + min(rows, len(lines))
+                s.put(y, rx, T('welcome.lang'), s.a('dim'))
+                x, flags = rx + len(T('welcome.lang')) + 1, []
+                for i, (code, name, _) in enumerate(langs):
+                    f = s.flag(code, mode, 3, 1) if mode == 'sixel' else ''
+                    lab = f'    {name} ' if f else f' [{code.upper()}] {name} '
+                    s.put(y, x, lab, s.a('sel') if i == sel else s.a('text'))
+                    if f:
+                        flags.append((y, x + 1, f[0]))
+                    s.dhit.append((y, x, 1, len(lab), ('lang', i)))
+                    x += len(lab) + 1
+                y += 2
+                box = f"[{'x' if full else ' '}] {T('welcome.full')}"
+                s.put(y, rx, box, s.a('on' if full else 'text'), rw)
+                s.dhit.append((y, rx, 1, len(box), ('full',)))
+                go = T('welcome.go')
+                s.put(y + 2, rx, go, s.a('btnAct'))
+                s.dhit.append((y + 2, rx, 1, len(go), ('go',)))
+                s.flip()
+                s.paintArt(s.guide, mode, iy, ix, aw, ih)
+                if flags:
+                    conWrite(''.join(f'\x1b[{fy + 1};{fx + 1}H' + sixel(img) for fy, fx, img in flags))
+                k = s.key()
+                act = None
+                if k == curses.KEY_MOUSE:
+                    ev = s.mouseEv()
+                    act = s.hitAt(s.dhit, ev[1], ev[0]) if ev and ev[2] & curses.BUTTON1_PRESSED else None
+                elif k in (curses.KEY_LEFT, curses.KEY_RIGHT, '\t'):
+                    act = ('lang', (sel + (-1 if k == curses.KEY_LEFT else 1)) % len(langs))
+                elif k in ('f', 'F', 'а', 'А', ' '):
+                    act = ('full',)
+                elif k in ('\n', '\r', '\x1b', curses.KEY_ENTER):
+                    act = ('go',)
+                if act and act[0] == 'lang' and act[1] != sel:
+                    sel = act[1]
+                    lang.use(langs[sel][0])
+                    s.scr.clearok(True)
+                elif act and act[0] == 'full':
+                    full = not full
+                elif act and act[0] == 'go':
+                    break
+        finally:
+            s.scr.clearok(True)
+            s.burst = 4
+        s.setLang(langs[sel][0])
+        if MODE == 'persistent':
+            cfg = loadCfg()
+            cfg['welcomed'], cfg['maximized'] = True, full
+            cfg.pop('fullscreen', None)
+            saveCfg(cfg)
+        if full:
+            s.goMax()
+
     def waitResize(s):
         s.tmo(100)
         for _ in range(15):
@@ -1484,7 +1548,9 @@ class UI:
             s.goMax()
         else:
             s.askMaximize()
-        if not lang.chosen():
+        if not loadCfg().get('welcomed'):
+            s.welcome()
+        elif not lang.chosen():
             s.pickLang()
         s.rescan()
         s.warmWork()
