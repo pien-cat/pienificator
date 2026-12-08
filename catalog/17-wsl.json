@@ -4,6 +4,8 @@
   "tweaks": [
     {"type": "code", "name": "WSL", "icon": "app-wsl", "rec": false, "risk": 1, "reboot": true, "exe": "%ProgramFiles%\\WSL\\wsl.exe"},
     {"type": "code", "name": "Hide WSL Settings", "icon": "app-wsl", "rec": false, "requires": "WSL/WSL"},
+    {"type": "winget", "name": "usbipd-win", "icon": "app-usbipd", "id": "dorssel.usbipd-win", "match": "^usbipd-win", "rec": false, "requires": "WSL/WSL"},
+    {"type": "agent", "name": "USB forward agent", "icon": "app-usbipd", "file": "pien-usb.exe", "url": "https://github.com/pchan-dc/pien-usb/releases/latest/download/pien-usb.exe", "rec": false, "requires": "WSL/usbipd-win"},
     {"type": "wsl-distro", "name": "Ubuntu", "distro": "Ubuntu", "icon": "distro-ubuntu", "rec": false, "risk": 2, "requires": "WSL/WSL"},
     {"type": "wsl-distro", "name": "Ubuntu-24.04", "distro": "Ubuntu-24.04", "icon": "distro-ubuntu", "rec": false, "risk": 2, "requires": "WSL/WSL"},
     {"type": "wsl-distro", "name": "Debian", "distro": "Debian", "icon": "distro-debian", "rec": false, "risk": 2, "requires": "WSL/WSL"},
