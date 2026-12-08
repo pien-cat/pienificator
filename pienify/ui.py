@@ -3,7 +3,7 @@ from ctypes import wintypes
 from .config import ADMIN, DRY, HOME, MODE, VERSION, loadCfg, saveCfg
 from . import icons, lang
 from .icons import catIcon, pfnMap, realIcon
-from .images import blocks, cover, fit, onBg, pngLoad, scaleNearest, sixel
+from .images import blocks, cover, fit, onBg, pngLoad, scaleNearest, shade, sixel
 from .lang import T, cat as catName
 from .mascot import Mascot
 from .sysutil import HKLM, probe, regGet
@@ -71,7 +71,7 @@ class UI:
         s.colors()
         applyPalette()
         s.burst = 4
-        s.dlgClr = None
+        s.dlgClr = s.dimRect = None
         s.hit, s.dhit, s.lastClick = [], [], (0, None)
         try:
             curses.mousemask(curses.ALL_MOUSE_EVENTS)
@@ -453,6 +453,7 @@ class UI:
 
     def modal(s, y, x, h, w):
         s.veil()
+        s.dimRect = (y, x, h + 1, w + 1)
         if s.dlgClr != ('veil', y, x, h, w):
             s.dlgClr = ('veil', y, x, h, w)
             s.scr.clearok(True)
@@ -473,7 +474,7 @@ class UI:
         while True:
             rect, (iy, ix, ih, iw) = s.bigBox(T('chat.title'), T('chat.foot'))
             off, total = s.renderChat(iy, ix, ih, iw, off)
-            s.scr.refresh()
+            s.flip()
             k = s.key()
             if k == curses.KEY_MOUSE:
                 ev = s.mouseEv()
@@ -530,7 +531,7 @@ class UI:
                 s.put(iy + ih - 1, bx, l, s.a('btnAct' if i == 2 else 'btn'))
                 s.dhit.append((iy + ih - 1, bx, 1, len(l), ('btn', i)))
                 bx += len(l) + 2
-            s.scr.refresh()
+            s.flip()
             k = s.key()
             act = None
             if k == curses.KEY_MOUSE:
@@ -599,6 +600,7 @@ class UI:
         sc = s.scr
         sc.erase()
         s.hit, s.sprites = [], []
+        s.dimRect = None
         s.icons = mascotMode(s.mmode) == 'sixel'
         H, W = sc.getmaxyx()
         if H < 16 or W < 60:
@@ -639,9 +641,9 @@ class UI:
         k = side // max(base[0], base[1])
         return scaleNearest(base, k) if k >= 1 else cover(base, side, side)
 
-    def icon(s, key, wc, hc):
+    def icon(s, key, wc, hc, dim=False):
         kind, obj = key
-        ck = (kind, obj.name if kind == 'big' else obj, wc, hc)
+        ck = (kind, obj.name if kind == 'big' else obj, wc, hc, dim)
         if ck not in s.iconCache:
             cw, chh = s.mascot.cell
             W, H = wc * cw, hc * chh
@@ -654,21 +656,26 @@ class UI:
                 real = s.realCache[obj.name]
                 img = cover(real, side, side) if real else s.catScaled(obj.cat, side)
                 img = onBg(img, W, H) if img else None
-            s.iconCache[ck] = sixel(img) if img else ''
+            s.iconCache[ck] = sixel(shade(img) if dim else img) if img else ''
         return s.iconCache[ck]
 
-    def paintMascot(s, avoid=None):
+    def flip(s):
+        s.scr.refresh()
+        if s.dimRect:
+            s.paintMascot(s.dimRect, True)
+
+    def paintMascot(s, avoid=None, dim=False):
         out = []
         for y, x, w, h, key in s.sprites:
             if not s.hits(avoid, y, x, h, w):
-                data = s.icon(key, w, h)
+                data = s.icon(key, w, h, dim)
                 if data:
                     out.append(f'\x1b[{y + 1};{x + 1}H' + data)
         if s.mrect:
             y, x, w, h = s.mrect
             if not s.hits(avoid, y, x, h, w):
                 try:
-                    out.append(s.mascot.render(mascotMode(s.mmode), y, x, w, h))
+                    out.append(s.mascot.render(mascotMode(s.mmode), y, x, w, h, dim))
                 except Exception as e:
                     s.mrect = None
                     s.say('P-chan', T('say.mascotBroke', e=e), 'bad')
@@ -707,7 +714,7 @@ class UI:
                 s.put(iy + ih - 2, bx, l, s.a('btnAct' if i == sel else 'btn'))
                 s.dhit.append((iy + ih - 2, bx, 1, len(l), ('btn', i)))
                 bx += len(l) + 2
-        s.scr.refresh()
+        s.flip()
         s.burst = 4
 
     def key(s):
@@ -864,7 +871,7 @@ class UI:
                 s.put(iy + ih - 2, bx, l, s.a('btnAct' if i == sel else 'btn'))
                 s.dhit.append((iy + ih - 2, bx, 1, len(l), ('btn', i)))
                 bx += len(l) + 2
-            s.scr.refresh()
+            s.flip()
             k = s.key()
             if k == curses.KEY_MOUSE:
                 act = s.dlgClick()
@@ -923,7 +930,7 @@ class UI:
         room = iy + ih - 1 - y
         for k, (col, line) in enumerate(log[-room:] if room > 0 else []):
             s.put(y + k, rx, line, s.a(col), rw)
-        s.scr.refresh()
+        s.flip()
         s.burst = 4
         mode = mascotMode(s.mmode)
         if mode != 'off':
@@ -1044,7 +1051,7 @@ class UI:
                 s.put(iy + ih - 1, bx, l, s.a('dim') if dis else s.a('btnAct' if i == 0 else 'btn'))
                 s.dhit.append((iy + ih - 1, bx, 1, len(l), ('btn', i)))
                 bx += len(l) + 2
-            s.scr.refresh()
+            s.flip()
             k = s.key()
             act = None
             if k == curses.KEY_MOUSE:
@@ -1162,7 +1169,7 @@ class UI:
                     s.put(iy, ix + iw - 4, '^^^', s.a('dim'))
                 if off + rows < len(lines):
                     s.put(iy + ih - 1, ix + iw - 4, 'vvv', s.a('dim'))
-                s.scr.refresh()
+                s.flip()
                 if aw:
                     try:
                         conWrite(s.cart.render(mode, iy + 1, ix + 1, aw - 1, ih - 2))
@@ -1277,7 +1284,7 @@ class UI:
                     s.put(y, ix + fw + 4, name, att | curses.A_BOLD)
                     s.put(y + 1, ix + fw + 4, code, att if i == sel else s.a('dim'))
                     s.dhit.append((y, ix + 1, fh, iw - 2, ('line', i)))
-                s.scr.refresh()
+                s.flip()
                 if art:
                     conWrite(''.join(f'\x1b[{y + 1};{x + 1}H' + sixel(img) if mode == 'sixel' else blocks(img, y + 1, x + 1) for y, x, img in art))
                 k = s.key()
