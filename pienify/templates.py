@@ -1,6 +1,7 @@
 import json, os, re, time
 from .config import HOME
 from .journal import load as journalLoad
+from .lang import T, tpl
 
 TDIR = os.path.join(HOME, 'templates')
 VENDOR = ('Intel Arc Software', 'Realtek Audio Control', 'Synaptics Utilities', 'Dolby Access')
@@ -15,20 +16,15 @@ def tid(t):
 
 def builtins(tws):
     rec = [t for t in tws if not t.action and t.rec]
-    return [
-        {'name': 'Recommended', 'desc': 'Everything marked with * in the list. Sane default for any PC.',
-         'on': [tid(t) for t in rec]},
-        {'name': 'Privacy', 'desc': 'Telemetry, Copilot & AI, ads and nags, web search, Edge junk. Apps and system stay as they are.',
-         'on': [tid(t) for t in rec if t.cat in PRIVACY]},
-        {'name': 'Clean shell', 'desc': 'Windows 10 feel: Start on the left, classic context menu, no ads, no Bing in search.',
-         'on': [tid(t) for t in rec if t.cat in SHELL]},
-        {'name': 'Gamer-safe', 'desc': 'Recommended, but Xbox apps and services stay and Windows Update keeps working: anti-cheats and Game Pass want both.',
-         'on': [tid(t) for t in rec if 'Xbox' not in t.name and t.cat != 'Updates']},
-        {'name': 'Offline box', 'desc': 'Single-purpose machine that never needs patches (flashing tools, lab PCs): everything except vendor tools and a few harmless inbox apps.',
-         'on': [tid(t) for t in tws if not t.action and t.name not in VENDOR + KEEPAPPS]},
-        {'name': 'Undo Pienify', 'desc': 'Put back exactly what Pienify changed, from its journal: your old values, service modes, removed Store apps. Settings you made yourself before Pienify are not touched.',
-         'off': [k for k in journalLoad() if k in {tid(t) for t in tws}]},
+    out = [
+        ('Recommended', 'on', [tid(t) for t in rec]),
+        ('Privacy', 'on', [tid(t) for t in rec if t.cat in PRIVACY]),
+        ('Clean shell', 'on', [tid(t) for t in rec if t.cat in SHELL]),
+        ('Gamer-safe', 'on', [tid(t) for t in rec if 'Xbox' not in t.name and t.cat != 'Updates']),
+        ('Offline box', 'on', [tid(t) for t in tws if not t.action and t.name not in VENDOR + KEEPAPPS]),
+        ('Undo Pienify', 'off', [k for k in journalLoad() if k in {tid(t) for t in tws}]),
     ]
+    return [{'name': tpl(n).get('name', n), 'desc': tpl(n).get('desc', ''), k: v} for n, k, v in out]
 
 
 def userList():
@@ -55,7 +51,7 @@ def save(name, on):
     fn = re.sub(r'[^\w\- ]', '_', name).strip()[:40] or 'template'
     p = os.path.join(TDIR, fn + '.json')
     with open(p, 'w', encoding='utf-8') as f:
-        json.dump({'name': name, 'desc': f"saved by Ame {time.strftime('%Y-%m-%d %H:%M')}", 'on': on}, f, indent=2)
+        json.dump({'name': name, 'desc': T('tpl.savedBy', date=time.strftime('%Y-%m-%d %H:%M')), 'on': on}, f, indent=2)
     return p
 
 
