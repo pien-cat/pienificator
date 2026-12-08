@@ -288,5 +288,143 @@
    "name": "Отменить Pienify",
    "desc": "Вернуть ровно то, что поменял Pienify, по его журналу: твои старые значения, режимы служб, удалённые приложения из Store. Настройки, сделанные тобой до Pienify, не трогаются."
   }
+ },
+ "tweaks": {
+  "Apps/Copilot app": {
+   "name": "Приложение Copilot"
+  },
+  "Apps/Copilot provider": {
+   "name": "Провайдер Copilot"
+  },
+  "Apps/News (Bing)": {
+   "name": "Новости (Bing)"
+  },
+  "Apps/Weather (Bing)": {
+   "name": "Погода (Bing)"
+  },
+  "Apps/Bing Search": {
+   "name": "Поиск Bing"
+  },
+  "Apps/Get Help": {
+   "name": "Техническая поддержка"
+  },
+  "Apps/Tips": {
+   "name": "Советы"
+  },
+  "Apps/Microsoft 365 hub": {
+   "name": "Microsoft 365 (Office)"
+  },
+  "Apps/Solitaire Collection": {
+   "name": "Solitaire Collection"
+  },
+  "Apps/People": {
+   "name": "Люди"
+  },
+  "Apps/Power Automate": {
+   "name": "Power Automate"
+  },
+  "Apps/Microsoft To Do": {
+   "name": "Microsoft To Do"
+  },
+  "Apps/Feedback Hub": {
+   "name": "Центр отзывов"
+  },
+  "Apps/Maps": {
+   "name": "Карты"
+  },
+  "Apps/Phone Link": {
+   "name": "Связь с телефоном"
+  },
+  "Apps/Movies & TV": {
+   "name": "Кино и ТВ"
+  },
+  "Apps/Cortana": {
+   "name": "Cortana"
+  },
+  "Apps/New Outlook": {
+   "name": "Новый Outlook"
+  },
+  "Apps/Mail & Calendar": {
+   "name": "Почта и Календарь"
+  },
+  "Apps/Dev Home": {
+   "name": "Dev Home"
+  },
+  "Apps/Xbox app": {
+   "name": "Приложение Xbox"
+  },
+  "Apps/Xbox Game Bar": {
+   "name": "Xbox Game Bar"
+  },
+  "Apps/Xbox Game Overlay": {
+   "name": "Оверлей Xbox"
+  },
+  "Apps/Xbox Speech-to-Text": {
+   "name": "Xbox: речь в текст"
+  },
+  "Apps/Xbox TCUI": {
+   "name": "Xbox TCUI"
+  },
+  "Apps/Mixed Reality Portal": {
+   "name": "Портал смешанной реальности"
+  },
+  "Apps/Skype": {
+   "name": "Skype"
+  },
+  "Apps/Journal": {
+   "name": "Журнал (Journal)"
+  },
+  "Apps/Edge Game Assist": {
+   "name": "Edge Game Assist"
+  },
+  "Apps/Quick Assist": {
+   "name": "Быстрая помощь"
+  },
+  "Apps/Family Safety": {
+   "name": "Family Safety"
+  },
+  "Apps/Cross Device": {
+   "name": "Межустройственный опыт"
+  },
+  "Apps/Widgets": {
+   "name": "Мини-приложения"
+  },
+  "Apps/Clipchamp": {
+   "name": "Clipchamp"
+  },
+  "Apps/Teams": {
+   "name": "Teams"
+  },
+  "Apps/Teams (classic)": {
+   "name": "Teams (классический)"
+  },
+  "Apps/Media Player": {
+   "name": "Медиаплеер"
+  },
+  "Apps/Sound Recorder": {
+   "name": "Звукозапись"
+  },
+  "Apps/Clock": {
+   "name": "Часы"
+  },
+  "Apps/Sticky Notes": {
+   "name": "Записки"
+  },
+  "Apps/Intel Arc Software": {
+   "name": "Intel Arc Software",
+   "desc": "Утилита производителя, драйверы остаются."
+  },
+  "Apps/Realtek Audio Control": {
+   "name": "Realtek Audio Control",
+   "desc": "Утилита производителя, драйверы остаются."
+  },
+  "Apps/Synaptics Utilities": {
+   "name": "Synaptics Utilities",
+   "desc": "Утилита производителя, драйверы остаются."
+  },
+  "Apps/Dolby Access": {
+   "name": "Dolby Access",
+   "desc": "Утилита производителя, драйверы остаются."
+  }
  }
 }
