@@ -852,7 +852,7 @@ class UI:
             w = min(W - 4, max(58, ncols * colw + 6))
             h = min(H - 3, shown + 10)
             y0, x0 = (H - h) // 2, (W - w) // 2
-            s.overlay(y0, x0, h, w)
+            s.modal(y0, x0, h, w)
             iy, ix, ih, iw = s.frame(y0, x0, h, w, T('confirm.title', n=len(lst)) + (f" [{T('dry')}]" if DRY else ''), True)
             s.put(iy + 1, ix + 2, T('count.apply', n=nOn), s.a('on'))
             s.put(iy + 1, ix + 18, T('count.revert', n=len(lst) - nOn), s.a('bad' if len(lst) - nOn else 'dim'))
@@ -874,7 +874,6 @@ class UI:
                 s.dhit.append((iy + ih - 2, bx, 1, len(l), ('btn', i)))
                 bx += len(l) + 2
             s.scr.refresh()
-            s.paintMascot((y0, x0, h + 1, w + 1))
             k = s.key()
             if k == curses.KEY_MOUSE:
                 act = s.dlgClick()
@@ -909,7 +908,7 @@ class UI:
         s.dhit = []
         H, W = s.scr.getmaxyx()
         y0, x0, h, w, aw, art = s.workGeom(H, W)
-        s.overlay(y0, x0, h, w)
+        s.modal(y0, x0, h, w)
         iy, ix, ih, iw = s.frame(y0, x0, h, w, T('work.title', i=min(i, n), n=n) + (f" [{T('dry')}]" if DRY else ''), True,
                                  T('art', who=s.work.credit[0]) if s.work.credit and mascotMode(s.mmode) != 'off' else '')
         for r in range(ih):
@@ -1014,7 +1013,7 @@ class UI:
             H, W = s.scr.getmaxyx()
             w, h = min(W - 4, 100), min(H - 3, max(20, len(tpls) + 10))
             y0, x0 = (H - h) // 2, (W - w) // 2
-            s.overlay(y0, x0, h, w)
+            s.modal(y0, x0, h, w)
             iy, ix, ih, iw = s.frame(y0, x0, h, w, T('tpl.title'), True, T('tpl.foot'))
             lw = 26
             for r in range(ih):
@@ -1055,7 +1054,6 @@ class UI:
                 s.dhit.append((iy + ih - 1, bx, 1, len(l), ('btn', i)))
                 bx += len(l) + 2
             s.scr.refresh()
-            s.paintMascot((y0, x0, h + 1, w + 1))
             k = s.key()
             act = None
             if k == curses.KEY_MOUSE:
