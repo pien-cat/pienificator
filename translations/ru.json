@@ -425,6 +425,110 @@
   "Apps/Dolby Access": {
    "name": "Dolby Access",
    "desc": "Утилита производителя, драйверы остаются."
+  },
+  "Copilot & AI/Turn off Windows Copilot": {
+   "name": "Выключить Windows Copilot",
+   "desc": "Политика Copilot для машины и пользователя, кнопка на панели задач скрыта."
+  },
+  "Copilot & AI/Block Recall snapshots": {
+   "name": "Запретить снимки Recall",
+   "desc": "Никаких снимков экрана, Recall нельзя включить."
+  },
+  "Copilot & AI/Turn off Click to Do": {
+   "name": "Выключить Click to Do",
+   "desc": "Никакого оверлея с ИИ-действиями поверх экрана."
+  },
+  "Copilot & AI/Disable Recall component": {
+   "name": "Отключить компонент Recall",
+   "desc": "Выключает сам дополнительный компонент Recall."
+  },
+  "Copilot & AI/No AI in Paint": {
+   "name": "Без ИИ в Paint",
+   "desc": "Cocreator, генеративная заливка и генератор картинок выключены."
+  },
+  "Copilot & AI/No AI in Notepad": {
+   "name": "Без ИИ в Блокноте",
+   "desc": "Функции «переписать» и «кратко изложить» выключены."
+  },
+  "Telemetry/Minimum diagnostic data": {
+   "name": "Минимум диагностических данных",
+   "desc": "AllowTelemetry=0. В Home/Pro Windows считает это уровнем «Обязательные» (это минимум); настоящий ноль только в Enterprise/Education."
+  },
+  "Telemetry/Telemetry services": {
+   "name": "Службы телеметрии",
+   "desc": "Функциональные возможности для подключённых пользователей (DiagTrack) и маршрутизация WAP push."
+  },
+  "Telemetry/Telemetry scheduled tasks": {
+   "name": "Задачи телеметрии в планировщике",
+   "desc": "Compatibility Appraiser, CEIP, диагностика дисков, отзывы, очередь отчётов об ошибках."
+  },
+  "Telemetry/No advertising ID": {
+   "name": "Без рекламного ID",
+   "desc": "Рекламный идентификатор для приложений выключен (политика + пользователь)."
+  },
+  "Telemetry/No activity history": {
+   "name": "Без журнала действий",
+   "desc": "Сбор и отправка временной шкалы и ленты действий выключены."
+  },
+  "Telemetry/No tailored experiences": {
+   "name": "Без «персонализированных возможностей»",
+   "desc": "Никаких советов и рекламы по твоим диагностическим данным."
+  },
+  "Telemetry/No typing & inking collection": {
+   "name": "Без сбора ввода и рукописи",
+   "desc": "Неявный сбор набранного текста и рукописного ввода выключен."
+  },
+  "Telemetry/No feedback requests": {
+   "name": "Без запросов отзывов",
+   "desc": "Windows больше не спрашивает «насколько вероятно, что вы порекомендуете»."
+  },
+  "Telemetry/No CEIP / inventory": {
+   "name": "Без CEIP и инвентаризации",
+   "desc": "Программа улучшения качества ПО и движок телеметрии приложений выключены."
+  },
+  "Telemetry/No error reporting upload": {
+   "name": "Без отправки отчётов об ошибках",
+   "desc": "Политика отчётов об ошибках Windows выключена."
+  },
+  "Ads & nags/Kill content delivery": {
+   "name": "Убить доставку контента",
+   "desc": "Предлагаемые приложения, тихая установка приложений, «интересные факты» на экране блокировки, советы в Параметрах."
+  },
+  "Ads & nags/No consumer features": {
+   "name": "Без потребительских функций",
+   "desc": "Политика против продвигаемых приложений и облачного контента (полностью работает в Enterprise/Education)."
+  },
+  "Ads & nags/No Spotlight wallpapers": {
+   "name": "Без обоев Spotlight",
+   "desc": "Spotlight на рабочем столе и «узнать об этой картинке» выключены. Потом поставь свои обои."
+  },
+  "Ads & nags/No \"finish setting up\" screen": {
+   "name": "Без экрана «завершите настройку»",
+   "desc": "То самое нытьё после обновлений: «давайте завершим настройку вашего устройства»."
+  },
+  "Ads & nags/No tip notifications": {
+   "name": "Без уведомлений-советов",
+   "desc": "Всплывающие уведомления с предложениями выключены."
+  },
+  "Ads & nags/No Start recommendations": {
+   "name": "Без рекомендаций в Пуске",
+   "desc": "Рекомендуемые приложения, советы и напоминания про аккаунт в Пуске."
+  },
+  "Ads & nags/No sync provider ads": {
+   "name": "Без рекламы в Проводнике",
+   "desc": "Реклама OneDrive / M365 внутри Проводника."
+  },
+  "Search/No Bing / web results": {
+   "name": "Без Bing и веб-результатов",
+   "desc": "Поиск в Пуске остаётся локальным."
+  },
+  "Search/No search highlights": {
+   "name": "Без «главного в поиске»",
+   "desc": "Никаких дудлов и трендов в поле поиска."
+  },
+  "Search/Search as icon": {
+   "name": "Поиск значком",
+   "desc": "Поиск на панели задач сжимается до значка."
   }
  }
 }
