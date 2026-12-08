@@ -627,14 +627,6 @@ class UI:
         if paint:
             s.paintMascot()
 
-    def overlay(s, y, x, h, w):
-        if s.dlgClr == (y, x, h, w):
-            return
-        s.dlgClr = (y, x, h, w)
-        m = s.mrect
-        if s.icons or m is None or (y < m[0] + m[3] and m[0] < y + h + 1 and x < m[1] + m[2] and m[1] < x + w + 1):
-            s.scr.clearok(True)
-
     @staticmethod
     def hits(a, y, x, h, w):
         return a and a[0] < y + h and y < a[0] + a[2] and a[1] < x + w and x < a[1] + a[3]
@@ -691,7 +683,7 @@ class UI:
         w = min(W - 4, max(len(title) + 14, max((len(l) for l in lines), default=0) + 6, sum(len(b) + 6 for b in buttons) + 4, 30 if prog is not None else 0))
         h = min(H - 3, len(lines) + (2 if buttons else 0) + (2 if prog is not None else 0) + 4)
         y0, x0 = at if at else ((H - h) // 2, (W - w) // 2)
-        s.overlay(y0, x0, h, w)
+        s.modal(y0, x0, h, w)
         iy, ix, ih, iw = s.frame(y0, x0, h, w, title, True)
         s.dhit.append((y0, x0, h, w, ('dialog',)))
         avail = ih - 2 - (2 if buttons else 0) - (2 if prog is not None else 0)
@@ -716,7 +708,6 @@ class UI:
                 s.dhit.append((iy + ih - 2, bx, 1, len(l), ('btn', i)))
                 bx += len(l) + 2
         s.scr.refresh()
-        s.paintMascot((y0, x0, h + 1, w + 1))
         s.burst = 4
 
     def key(s):
