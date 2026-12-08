@@ -21,6 +21,9 @@ FACES = ['(^_^)', '(^_^)', '(o_o)', '(-_-;)', '(;_;)', 'pien (;_;)']
 TB = 3
 
 
+MENUICONS = ['apply', 'queue', 'templates', 'logs', 'recommend', 'selectall', 'clear', 'rescan', 'language', 'help', 'credits', 'quit']
+
+
 TABS = [('menu', '≡ ', None), ('tweaks', '', 'tweaks'), ('about', '♥ ', 'stats'), ('logs', '', 'chat'), ('help', '? ', None)]
 
 
@@ -180,7 +183,8 @@ class UI:
         while True:
             H, W = s.scr.getmaxyx()
             h = len(acts) + 4
-            s.dialog([f' {n}' for n, _ in acts], T('menu.title'), (), hl=sel, at=(max(1, H - TB - h - 1), 0), lineZones=True)
+            pad = '    ' if s.icons else ''
+            s.dialog([f' {pad}{n}' for n, _ in acts], T('menu.title'), (), hl=sel, at=(max(1, H - TB - h - 1), 0), lineZones=True, icons=MENUICONS)
             k = s.key()
             pick = None
             if k == curses.KEY_MOUSE:
@@ -700,7 +704,7 @@ class UI:
         if out:
             conWrite(''.join(out))
 
-    def dialog(s, lines, title, buttons=None, sel=0, prog=None, hl=-1, at=None, lineZones=False):
+    def dialog(s, lines, title, buttons=None, sel=0, prog=None, hl=-1, at=None, lineZones=False, icons=()):
         buttons = (T('btn.ok'),) if buttons is None else buttons
         s.draw(paint=False, flush=False)
         s.dhit = []
@@ -733,6 +737,8 @@ class UI:
                 s.dhit.append((iy + ih - 2, bx, 1, len(l), ('btn', i)))
                 bx += len(l) + 2
         s.flip()
+        if icons and s.icons:
+            conWrite(''.join(f'\x1b[{iy + 2 + i};{ix + 4}H' + s.icon(('cat', 'menu-' + n), 2, 1) for i, n in enumerate(icons[:len(shown)])))
         s.burst = 4
 
     def tmo(s, ms):
