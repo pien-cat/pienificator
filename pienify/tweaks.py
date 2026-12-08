@@ -1,15 +1,9 @@
-import ctypes, os, shutil, time, winreg
+import ctypes, json, os, shutil, time, winreg
 from . import journal
 from .config import APPDIR, DRY, KEEP, LNK, MODE
 from .lang import T, tw
 from .journal import pfnGuess, regRestore, regSnap, storeInstall
 from .sysutil import DW, HKCU, HKLM, P, SZ, psOk, q, regDel, regDelTree, regGet, regKeyExists, regKeys, regSet, run, runOk
-
-
-ADV = r'Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced'
-
-
-CDM = r'Software\Microsoft\Windows\CurrentVersion\ContentDeliveryManager'
 
 
 WU = r'SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate'
@@ -27,12 +21,22 @@ CTXMENU = r'Software\Classes\CLSID\{86ca1aa0-34aa-4e8b-a509-50c905bae2a2}'
 NA = 'na'
 
 
+CATALOG = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'catalog')
+
+
+HIVES = {'HKLM': HKLM, 'HKCU': HKCU}
+
+
+TYPES = {'dword': DW, 'sz': SZ, 'expand': winreg.REG_EXPAND_SZ}
+
+
 class Tw:
     def __init__(s, cat, name, check, on, off=None, rec=True, risk=0, reboot=False, action=False, snap=None, restore=None):
         s.cat, s.name, s.check, s.on, s.off = cat, name, check, on, off
         s.rec, s.risk, s.reboot, s.action = rec, risk, reboot, action
         s.snap, s.restore = snap, restore
         s.state = s.pkg = s.exe = s.suffix = None
+        s.tags = set()
         s.tr()
 
     def tr(s):
@@ -146,7 +150,7 @@ def taskTw(cat, name, tasks, **kw):
     return Tw(cat, name, check, mk('Disable'), mk('Enable'), snap=lambda: {x: (P.get('tasks') or {}).get(x) for x in tasks}, restore=restore, **kw)
 
 
-def appxTw(pkg, name, **kw):
+def appxTw(cat, pkg, name, **kw):
     def check():
         a = P.get('appx')
         return None if a is None else pkg not in a
@@ -156,7 +160,7 @@ def appxTw(pkg, name, **kw):
                     f"Get-AppxPackage -AllUsers {q(pkg)} | Where-Object Name -notmatch $k | ForEach-Object {{ Remove-AppxPackage -Package $_.PackageFullName -AllUsers -ErrorAction Stop }}\n"
                     f"Get-AppxProvisionedPackage -Online -ErrorAction SilentlyContinue | Where-Object {{ $_.DisplayName -eq {q(pkg)} }} | ForEach-Object {{ Remove-AppxProvisionedPackage -Online -AllUsers -PackageName $_.PackageName -ErrorAction SilentlyContinue | Out-Null }}")
 
-    t = Tw('Apps', name, check, on, lambda: storeInstall(pfnGuess(pkg)),
+    t = Tw(cat, name, check, on, lambda: storeInstall(pfnGuess(pkg)),
            snap=lambda: {'pfns': pfnGuess(pkg)}, restore=lambda data: storeInstall(data.get('pfns') or pfnGuess(pkg)), **kw)
     t.pkg = pkg
     t.suffix = ('appx.desc', {'pkg': pkg})
@@ -177,7 +181,7 @@ def capAdd(cap):
         regRestore(prev)
 
 
-def capTw(cap, name, **kw):
+def capTw(cat, cap, name, **kw):
     def check():
         c = P.get('caps')
         return None if c is None else not any(x.startswith(cap) for x in c)
@@ -185,7 +189,7 @@ def capTw(cap, name, **kw):
     def on():
         return psOk(f"Get-WindowsCapability -Online | Where-Object {{ $_.State -eq 'Installed' -and $_.Name -like {q(cap + '*')} }} | Remove-WindowsCapability -Online | Out-Null", 1800)
 
-    t = Tw('Components', name, check, on, lambda: capAdd(cap), **kw)
+    t = Tw(cat, name, check, on, lambda: capAdd(cap), **kw)
     t.suffix = ('cap.desc', {})
     t.tr()
     return t
@@ -323,238 +327,85 @@ def wuCacheClean():
     return T('note.freed', mb=f'{freed / 1048576:.0f}')
 
 
+WU_ITEMS = [(HKLM, WU, n) for n in ('DoNotConnectToWindowsUpdateInternetLocations', 'UpdateServiceUrlAlternate', 'WUServer', 'WUStatusServer', 'SetDisableUXWUAccess')] \
+    + [(HKLM, WU + r'\AU', n) for n in ('UseWUServer', 'NoAutoUpdate', 'NoAutoRebootWithLoggedOnUsers')]
+
+
+def dism(*a):
+    return lambda: runOk(['dism.exe', '/Online', *a, '/English'], 3600)
+
+
+CUSTOM = {
+    'Classic context menu': lambda c, n, **kw: Tw(
+        c, n, lambda: regGet(HKCU, CTXMENU + r'\InprocServer32', '') == '',
+        lambda: regSet(HKCU, CTXMENU + r'\InprocServer32', '', SZ, ''), lambda: regDelTree(HKCU, CTXMENU),
+        snap=lambda: {'key': regKeyExists(HKCU, CTXMENU), 'val': regSnap([(HKCU, CTXMENU + r'\InprocServer32', '')])},
+        restore=lambda d: regRestore(d['val']) if d['key'] else regDelTree(HKCU, CTXMENU), **kw),
+    'Block Windows Update (Store-safe)': lambda c, n, **kw: regItemsTw(c, n, wuBlockCheck, wuBlockOn, wuBlockOff, lambda: WU_ITEMS, **kw),
+    'Clean update download cache': lambda c, n, **kw: actionTw(c, n, wuCacheClean, **kw),
+    'NetBIOS over TCP/IP off': lambda c, n, **kw: regItemsTw(
+        c, n, netbiosCheck, netbiosSet(2), netbiosSet(0), lambda: [(HKLM, NETBT + '\\' + i, 'NetbiosOptions') for i in regKeys(HKLM, NETBT)], **kw),
+    'Public network: block all inbound': lambda c, n, **kw: Tw(
+        c, n, lambda: None if P.get('fwPublic') is None else P.get('fwPublic') == 'False',
+        lambda: psOk('Set-NetFirewallProfile -Profile Public -AllowInboundRules False'),
+        lambda: psOk('Set-NetFirewallProfile -Profile Public -AllowInboundRules NotConfigured'), snap=lambda: P.get('fwPublic'),
+        restore=lambda d: psOk(f"Set-NetFirewallProfile -Profile Public -AllowInboundRules {d if d in ('True', 'False', 'NotConfigured') else 'NotConfigured'}"), **kw),
+    'Hibernation off': lambda c, n, **kw: Tw(
+        c, n, hiberCheck, lambda: runOk(['powercfg.exe', '/h', 'off']), lambda: runOk(['powercfg.exe', '/h', 'on']),
+        snap=lambda: hiberCheck() is False, restore=lambda d: runOk(['powercfg.exe', '/h', 'on']) if d else None, **kw),
+    'Reserved storage off': lambda c, n, **kw: Tw(
+        c, n, lambda: None if P.get('reserved') is None else P.get('reserved') == 'disabled',
+        dism('/Set-ReservedStorageState', '/State:Disabled'), dism('/Set-ReservedStorageState', '/State:Enabled'),
+        snap=lambda: P.get('reserved'), restore=lambda d: dism('/Set-ReservedStorageState', '/State:Enabled')() if d == 'enabled' else None, **kw),
+    'WinSxS cleanup + ResetBase': lambda c, n, **kw: actionTw(c, n, dism('/Cleanup-Image', '/StartComponentCleanup', '/ResetBase'), **kw),
+    'Remove OneDrive': lambda c, n, **kw: Tw(
+        c, n, lambda: not P.get('onedrive', True), oneDriveOff,
+        lambda: runOk(['winget', 'install', '--id', 'Microsoft.OneDrive', '-e', '--source', 'winget', '--accept-package-agreements',
+                       '--accept-source-agreements', '--disable-interactivity', '--silent'], 1800), **kw),
+    '"pien" command': lambda c, n, **kw: Tw(c, n, pathCheck, pathOn, pathOff, **kw),
+    'Start menu shortcut': lambda c, n, **kw: Tw(c, n, lambda: os.path.exists(LNK), lnkOn, lnkOff, **kw),
+}
+
+
+def fromEntry(cat, e):
+    n, ty = e['name'], e['type']
+    kw = {k: e[k] for k in ('rec', 'risk', 'reboot') if k in e}
+    if ty == 'reg':
+        return regTw(cat, n, [R(HIVES[v[0]], v[1], v[2], v[3], v[4] if len(v) > 4 else None, TYPES[v[5]] if len(v) > 5 else DW) for v in e['vals']], **kw)
+    if ty == 'svc':
+        return svcTw(cat, n, list(e['svcs'].items()), **kw)
+    if ty == 'task':
+        return taskTw(cat, n, e['tasks'], **kw)
+    if ty == 'appx':
+        return appxTw(cat, e['pkg'], n, **kw)
+    if ty == 'cap':
+        return capTw(cat, e['cap'], n, **kw)
+    if ty == 'feat':
+        return featTw(cat, e['feature'], n, **kw)
+    if ty == 'code':
+        return CUSTOM[n](cat, n, **kw)
+    raise ValueError(f'unknown tweak type {ty!r}')
+
+
 def build():
-    T = []
-    A = T.append
-
-    for pkg, name, rec in [
-        ('Microsoft.Copilot', 'Copilot app', True), ('Microsoft.Windows.Ai.Copilot.Provider', 'Copilot provider', True),
-        ('Microsoft.BingNews', 'News (Bing)', True), ('Microsoft.BingWeather', 'Weather (Bing)', True), ('Microsoft.BingSearch', 'Bing Search', True),
-        ('Microsoft.GetHelp', 'Get Help', True), ('Microsoft.Getstarted', 'Tips', True), ('Microsoft.MicrosoftOfficeHub', 'Microsoft 365 hub', True),
-        ('Microsoft.MicrosoftSolitaireCollection', 'Solitaire Collection', True), ('Microsoft.People', 'People', True),
-        ('Microsoft.PowerAutomateDesktop', 'Power Automate', True), ('Microsoft.Todos', 'Microsoft To Do', True),
-        ('Microsoft.WindowsFeedbackHub', 'Feedback Hub', True), ('Microsoft.WindowsMaps', 'Maps', True), ('Microsoft.YourPhone', 'Phone Link', True),
-        ('Microsoft.ZuneVideo', 'Movies & TV', True), ('Microsoft.549981C3F5F10', 'Cortana', True), ('Microsoft.OutlookForWindows', 'New Outlook', True),
-        ('Microsoft.windowscommunicationsapps', 'Mail & Calendar', True), ('Microsoft.Windows.DevHome', 'Dev Home', True),
-        ('Microsoft.GamingApp', 'Xbox app', True), ('Microsoft.XboxGamingOverlay', 'Xbox Game Bar', True), ('Microsoft.XboxGameOverlay', 'Xbox Game Overlay', True),
-        ('Microsoft.XboxSpeechToTextOverlay', 'Xbox Speech-to-Text', True), ('Microsoft.Xbox.TCUI', 'Xbox TCUI', True),
-        ('Microsoft.MixedReality.Portal', 'Mixed Reality Portal', True), ('Microsoft.SkypeApp', 'Skype', True), ('Microsoft.MicrosoftJournal', 'Journal', True),
-        ('Microsoft.Edge.GameAssist', 'Edge Game Assist', True), ('MicrosoftCorporationII.QuickAssist', 'Quick Assist', True),
-        ('MicrosoftCorporationII.MicrosoftFamily', 'Family Safety', True), ('MicrosoftWindows.CrossDevice', 'Cross Device', True),
-        ('MicrosoftWindows.Client.WebExperience', 'Widgets', True), ('Clipchamp.Clipchamp', 'Clipchamp', True),
-        ('MSTeams', 'Teams', True), ('MicrosoftTeams', 'Teams (classic)', True),
-        ('Microsoft.ZuneMusic', 'Media Player', False), ('Microsoft.WindowsSoundRecorder', 'Sound Recorder', False),
-        ('Microsoft.WindowsAlarms', 'Clock', False), ('Microsoft.MicrosoftStickyNotes', 'Sticky Notes', False),
-        ('AppUp.IntelArcSoftware', 'Intel Arc Software', False), ('RealtekSemiconductorCorp.RealtekAudioControl', 'Realtek Audio Control', False),
-        ('SynapticsIncorporated.SynapticsUtilities', 'Synaptics Utilities', False),
-        ('DolbyLaboratories.DolbyAccess', 'Dolby Access', False),
-    ]:
-        A(appxTw(pkg, name, rec=rec))
-
-    c = 'Copilot & AI'
-    A(regTw(c, 'Turn off Windows Copilot',
-            [R(HKLM, r'SOFTWARE\Policies\Microsoft\Windows\WindowsCopilot', 'TurnOffWindowsCopilot', 1),
-             R(HKCU, r'Software\Policies\Microsoft\Windows\WindowsCopilot', 'TurnOffWindowsCopilot', 1),
-             R(HKCU, ADV, 'ShowCopilotButton', 0)]))
-    A(regTw(c, 'Block Recall snapshots',
-            [R(HKLM, r'SOFTWARE\Policies\Microsoft\Windows\WindowsAI', 'DisableAIDataAnalysis', 1),
-             R(HKLM, r'SOFTWARE\Policies\Microsoft\Windows\WindowsAI', 'AllowRecallEnablement', 0)]))
-    A(regTw(c, 'Turn off Click to Do',
-            [R(HKLM, r'SOFTWARE\Policies\Microsoft\Windows\WindowsAI', 'DisableClickToDo', 1)]))
-    A(featTw(c, 'Recall', 'Disable Recall component'))
-    A(regTw(c, 'No AI in Paint',
-            [R(HKLM, r'SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\Paint', n, 1) for n in ('DisableCocreator', 'DisableGenerativeFill', 'DisableImageCreator')]))
-    A(regTw(c, 'No AI in Notepad',
-            [R(HKLM, r'SOFTWARE\Policies\WindowsNotepad', 'DisableAIFeatures', 1)]))
-
-    c = 'Telemetry'
-    A(regTw(c, 'Minimum diagnostic data',
-            [R(HKLM, r'SOFTWARE\Policies\Microsoft\Windows\DataCollection', n, v) for n, v in
-             (('AllowTelemetry', 0), ('LimitDiagnosticLogCollection', 1), ('DisableOneSettingsDownloads', 1), ('AllowDeviceNameInTelemetry', 0), ('DoNotShowFeedbackNotifications', 1))]))
-    A(svcTw(c, 'Telemetry services',
-            [('DiagTrack', 'auto'), ('dmwappushservice', 'demand')]))
-    A(taskTw(c, 'Telemetry scheduled tasks',
-             [r'\Microsoft\Windows\Application Experience\Microsoft Compatibility Appraiser', r'\Microsoft\Windows\Application Experience\ProgramDataUpdater',
-              r'\Microsoft\Windows\Customer Experience Improvement Program\Consolidator', r'\Microsoft\Windows\Customer Experience Improvement Program\UsbCeip',
-              r'\Microsoft\Windows\DiskDiagnostic\Microsoft-Windows-DiskDiagnosticDataCollector', r'\Microsoft\Windows\Feedback\Siuf\DmClient',
-              r'\Microsoft\Windows\Feedback\Siuf\DmClientOnScenarioDownload', r'\Microsoft\Windows\Windows Error Reporting\QueueReporting',
-              r'\Microsoft\Windows\Autochk\Proxy']))
-    A(regTw(c, 'No advertising ID',
-            [R(HKLM, r'SOFTWARE\Policies\Microsoft\Windows\AdvertisingInfo', 'DisabledByGroupPolicy', 1),
-             R(HKCU, r'Software\Microsoft\Windows\CurrentVersion\AdvertisingInfo', 'Enabled', 0)]))
-    A(regTw(c, 'No activity history',
-            [R(HKLM, r'SOFTWARE\Policies\Microsoft\Windows\System', n, 0) for n in ('EnableActivityFeed', 'PublishUserActivities', 'UploadUserActivities')]))
-    A(regTw(c, 'No tailored experiences',
-            [R(HKCU, r'Software\Microsoft\Windows\CurrentVersion\Privacy', 'TailoredExperiencesWithDiagnosticDataEnabled', 0),
-             R(HKCU, r'Software\Policies\Microsoft\Windows\CloudContent', 'DisableTailoredExperiencesWithDiagnosticData', 1)]))
-    A(regTw(c, 'No typing & inking collection',
-            [R(HKCU, r'Software\Microsoft\InputPersonalization', 'RestrictImplicitTextCollection', 1),
-             R(HKCU, r'Software\Microsoft\InputPersonalization', 'RestrictImplicitInkCollection', 1),
-             R(HKCU, r'Software\Microsoft\Personalization\Settings', 'AcceptedPrivacyPolicy', 0)]))
-    A(regTw(c, 'No feedback requests',
-            [R(HKCU, r'Software\Microsoft\Siuf\Rules', 'NumberOfSIUFInPeriod', 0)]))
-    A(regTw(c, 'No CEIP / inventory',
-            [R(HKLM, r'SOFTWARE\Policies\Microsoft\SQMClient\Windows', 'CEIPEnable', 0),
-             R(HKLM, r'SOFTWARE\Policies\Microsoft\Windows\AppCompat', 'AITEnable', 0)]))
-    A(regTw(c, 'No error reporting upload',
-            [R(HKLM, r'SOFTWARE\Policies\Microsoft\Windows\Windows Error Reporting', 'Disabled', 1)]))
-
-    c = 'Ads & nags'
-    cdm = ['ContentDeliveryAllowed', 'FeatureManagementEnabled', 'OemPreInstalledAppsEnabled', 'PreInstalledAppsEnabled', 'PreInstalledAppsEverEnabled',
-           'SilentInstalledAppsEnabled', 'SoftLandingEnabled', 'SystemPaneSuggestionsEnabled', 'RotatingLockScreenEnabled', 'RotatingLockScreenOverlayEnabled',
-           'SubscribedContentEnabled'] + [f'SubscribedContent-{i}Enabled' for i in (310093, 338387, 338388, 338389, 338393, 353694, 353696, 353698, 88000326)]
-    A(regTw(c, 'Kill content delivery',
-            [R(HKCU, CDM, n, 0) for n in cdm]))
-    A(regTw(c, 'No consumer features',
-            [R(HKLM, r'SOFTWARE\Policies\Microsoft\Windows\CloudContent', n, 1) for n in
-             ('DisableWindowsConsumerFeatures', 'DisableSoftLanding', 'DisableCloudOptimizedContent', 'DisableConsumerAccountStateContent')]))
-    A(regTw(c, 'No Spotlight wallpapers',
-            [R(HKCU, r'Software\Policies\Microsoft\Windows\CloudContent', n, 1) for n in
-             ('DisableSpotlightCollectionOnDesktop', 'DisableWindowsSpotlightFeatures', 'DisableThirdPartySuggestions')]))
-    A(regTw(c, 'No "finish setting up" screen',
-            [R(HKCU, r'Software\Microsoft\Windows\CurrentVersion\UserProfileEngagement', 'ScoobeSystemSettingEnabled', 0)]))
-    A(regTw(c, 'No tip notifications',
-            [R(HKCU, r'Software\Microsoft\Windows\CurrentVersion\Notifications\Settings\Windows.SystemToast.Suggested', 'Enabled', 0)]))
-    A(regTw(c, 'No Start recommendations',
-            [R(HKCU, ADV, 'Start_IrisRecommendations', 0), R(HKCU, ADV, 'Start_AccountNotifications', 0)]))
-    A(regTw(c, 'No sync provider ads',
-            [R(HKCU, ADV, 'ShowSyncProviderNotifications', 0)]))
-
-    c = 'Search'
-    A(regTw(c, 'No Bing / web results',
-            [R(HKLM, r'SOFTWARE\Policies\Microsoft\Windows\Windows Search', 'DisableWebSearch', 1),
-             R(HKLM, r'SOFTWARE\Policies\Microsoft\Windows\Windows Search', 'ConnectedSearchUseWeb', 0),
-             R(HKLM, r'SOFTWARE\Policies\Microsoft\Windows\Windows Search', 'AllowCortana', 0),
-             R(HKCU, r'Software\Policies\Microsoft\Windows\Explorer', 'DisableSearchBoxSuggestions', 1),
-             R(HKCU, r'Software\Microsoft\Windows\CurrentVersion\Search', 'BingSearchEnabled', 0)]))
-    A(regTw(c, 'No search highlights',
-            [R(HKLM, r'SOFTWARE\Policies\Microsoft\Windows\Windows Search', 'EnableDynamicContentInWSB', 0),
-             R(HKCU, r'Software\Microsoft\Windows\CurrentVersion\SearchSettings', 'IsDynamicSearchBoxEnabled', 0)]))
-    A(regTw(c, 'Search as icon',
-            [R(HKCU, r'Software\Microsoft\Windows\CurrentVersion\Search', 'SearchboxTaskbarMode', 1)]))
-
-    c = 'Shell 10-style'
-    A(regTw(c, 'Start on the left', [R(HKCU, ADV, 'TaskbarAl', 0)]))
-    A(Tw(c, 'Classic context menu',
-         lambda: regGet(HKCU, CTXMENU + r'\InprocServer32', '') == '',
-         lambda: regSet(HKCU, CTXMENU + r'\InprocServer32', '', SZ, ''),
-         lambda: regDelTree(HKCU, CTXMENU),
-         snap=lambda: {'key': regKeyExists(HKCU, CTXMENU), 'val': regSnap([(HKCU, CTXMENU + r'\InprocServer32', '')])},
-         restore=lambda d: regRestore(d['val']) if d['key'] else regDelTree(HKCU, CTXMENU)))
-    A(regTw(c, 'Show file extensions', [R(HKCU, ADV, 'HideFileExt', 0, 1)]))
-    A(regTw(c, 'Explorer opens This PC', [R(HKCU, ADV, 'LaunchTo', 1)]))
-    A(regTw(c, 'No Chat / Teams button',
-            [R(HKCU, ADV, 'TaskbarMn', 0), R(HKLM, r'SOFTWARE\Policies\Microsoft\Windows\Windows Chat', 'ChatIcon', 3)]))
-
-    c = 'Edge'
-    A(regTw(c, 'Edge without junk',
-            [R(HKLM, r'SOFTWARE\Policies\Microsoft\Edge', n, v) for n, v in
-             (('HubsSidebarEnabled', 0), ('HideFirstRunExperience', 1), ('EdgeShoppingAssistantEnabled', 0), ('PersonalizationReportingEnabled', 0),
-              ('ShowMicrosoftRewards', 0), ('DiagnosticData', 0), ('ShowRecommendationsEnabled', 0))]))
-    A(regTw(c, 'Edge not in background',
-            [R(HKLM, r'SOFTWARE\Policies\Microsoft\Edge', 'StartupBoostEnabled', 0), R(HKLM, r'SOFTWARE\Policies\Microsoft\Edge', 'BackgroundModeEnabled', 0)]))
-
-    c = 'Updates'
-    wuItems = [(HKLM, WU, n) for n in ('DoNotConnectToWindowsUpdateInternetLocations', 'UpdateServiceUrlAlternate', 'WUServer', 'WUStatusServer', 'SetDisableUXWUAccess')] \
-        + [(HKLM, WU + r'\AU', n) for n in ('UseWUServer', 'NoAutoUpdate', 'NoAutoRebootWithLoggedOnUsers')]
-    A(regItemsTw(c, 'Block Windows Update (Store-safe)',
-                 wuBlockCheck, wuBlockOn, wuBlockOff, lambda: wuItems, risk=2))
-    A(regTw(c, 'No driver updates via WU',
-            [R(HKLM, WU, 'ExcludeWUDriversInQualityUpdate', 1), R(HKLM, r'SOFTWARE\Policies\Microsoft\Windows\DriverSearching', 'SearchOrderConfig', 0)]))
-    A(svcTw(c, 'Update Orchestrator off', [('UsoSvc', 'delayed-auto')], risk=1))
-    A(svcTw(c, 'Update Medic off', [('WaaSMedicSvc', 'demand')], risk=1))
-    A(regTw(c, 'No P2P update sharing',
-            [R(HKLM, r'SOFTWARE\Policies\Microsoft\Windows\DeliveryOptimization', 'DODownloadMode', 0)]))
-    A(actionTw(c, 'Clean update download cache', wuCacheClean))
-
-    c = 'Services'
-    for name, svcs, rec in [
-        ('Xbox services', [('XblAuthManager', 'demand'), ('XblGameSave', 'demand'), ('XboxNetApiSvc', 'demand'), ('XboxGipSvc', 'demand')], True),
-        ('Downloaded Maps Manager', [('MapsBroker', 'delayed-auto')], True),
-        ('Retail Demo', [('RetailDemo', 'demand')], True),
-        ('Wallet', [('WalletService', 'demand')], True),
-        ('Phone service', [('PhoneSvc', 'demand')], True),
-        ('Fax', [('Fax', 'demand')], True),
-        ('Error Reporting service', [('WerSvc', 'demand')], True),
-        ('Insider service', [('wisvc', 'demand')], True),
-        ('Search indexer', [('WSearch', 'delayed-auto')], False),
-        ('SysMain (Superfetch)', [('SysMain', 'auto')], False),
-    ]:
-        A(svcTw(c, name, svcs, rec=rec))
-    A(regTw(c, 'No background UWP apps',
-            [R(HKLM, r'SOFTWARE\Policies\Microsoft\Windows\AppPrivacy', 'LetAppsRunInBackground', 2)], rec=False, risk=1))
-
-    c = 'Security'
-    A(svcTw(c, 'Print Spooler off', [('Spooler', 'auto')]))
-    A(svcTw(c, 'SMB server off', [('LanmanServer', 'auto')]))
-    A(regItemsTw(c, 'NetBIOS over TCP/IP off', netbiosCheck, netbiosSet(2), netbiosSet(0),
-                 lambda: [(HKLM, NETBT + '\\' + i, 'NetbiosOptions') for i in regKeys(HKLM, NETBT)]))
-    A(featTw(c, 'SMB1Protocol', 'SMB1 off'))
-    A(regTw(c, 'Remote Desktop off', [R(HKLM, r'SYSTEM\CurrentControlSet\Control\Terminal Server', 'fDenyTSConnections', 1, 0)]))
-    A(regTw(c, 'Remote Assistance off', [R(HKLM, r'SYSTEM\CurrentControlSet\Control\Remote Assistance', 'fAllowToGetHelp', 0, 1)]))
-    A(svcTw(c, 'WinRM off', [('WinRM', 'demand')]))
-    A(Tw(c, 'Public network: block all inbound',
-         lambda: None if P.get('fwPublic') is None else P.get('fwPublic') == 'False',
-         lambda: psOk('Set-NetFirewallProfile -Profile Public -AllowInboundRules False'),
-         lambda: psOk('Set-NetFirewallProfile -Profile Public -AllowInboundRules NotConfigured'), risk=1,
-         snap=lambda: P.get('fwPublic'),
-         restore=lambda d: psOk(f"Set-NetFirewallProfile -Profile Public -AllowInboundRules {d if d in ('True', 'False', 'NotConfigured') else 'NotConfigured'}")))
-
-    c = 'Disk'
-    A(Tw(c, 'Hibernation off', hiberCheck,
-         lambda: runOk(['powercfg.exe', '/h', 'off']), lambda: runOk(['powercfg.exe', '/h', 'on']),
-         snap=lambda: hiberCheck() is False, restore=lambda d: runOk(['powercfg.exe', '/h', 'on']) if d else None))
-    A(regTw(c, 'Fast startup off',
-            [R(HKLM, r'SYSTEM\CurrentControlSet\Control\Session Manager\Power', 'HiberbootEnabled', 0, 1)]))
-    A(Tw(c, 'Reserved storage off',
-         lambda: None if P.get('reserved') is None else P.get('reserved') == 'disabled',
-         lambda: runOk(['dism.exe', '/Online', '/Set-ReservedStorageState', '/State:Disabled', '/English']),
-         lambda: runOk(['dism.exe', '/Online', '/Set-ReservedStorageState', '/State:Enabled', '/English']),
-         snap=lambda: P.get('reserved'),
-         restore=lambda d: runOk(['dism.exe', '/Online', '/Set-ReservedStorageState', '/State:Enabled', '/English']) if d == 'enabled' else None))
-    A(actionTw(c, 'WinSxS cleanup + ResetBase',
-               lambda: runOk(['dism.exe', '/Online', '/Cleanup-Image', '/StartComponentCleanup', '/ResetBase', '/English'], 3600), rec=False))
-
-    for cap, name, rec in [('App.StepsRecorder', 'Steps Recorder', True), ('MathRecognizer', 'Math Recognizer', True),
-                           ('Microsoft.Windows.PowerShell.ISE', 'PowerShell ISE', True), ('Browser.InternetExplorer', 'Internet Explorer mode', True),
-                           ('Print.Fax.Scan', 'Fax and Scan', True), ('Media.WindowsMediaPlayer', 'Legacy Windows Media Player', True),
-                           ('Microsoft.Windows.WordPad', 'WordPad', True), ('App.Support.QuickAssist', 'Quick Assist (legacy)', True),
-                           ('Hello.Face', 'Windows Hello Face', False)]:
-        A(capTw(cap, name, rec=rec))
-
-    c = 'Misc'
-    A(Tw(c, 'Remove OneDrive',
-         lambda: not P.get('onedrive', True), oneDriveOff,
-         lambda: runOk(['winget', 'install', '--id', 'Microsoft.OneDrive', '-e', '--source', 'winget', '--accept-package-agreements',
-                        '--accept-source-agreements', '--disable-interactivity', '--silent'], 1800), rec=False))
-    A(regTw(c, 'Hardware clock in UTC',
-            [R(HKLM, r'SYSTEM\CurrentControlSet\Control\TimeZoneInformation', 'RealTimeIsUniversal', 1)]))
-
-    if MODE == 'persistent':
-        c = 'Pienify!'
-        A(Tw(c, '"pien" command', pathCheck, pathOn, pathOff))
-        A(Tw(c, 'Start menu shortcut', lambda: os.path.exists(LNK), lnkOn, lnkOff))
-
-    env = os.environ.get
-    win, pf, pf86 = env('SystemRoot', r'C:\Windows'), env('ProgramFiles', r'C:\Program Files'), env('ProgramFiles(x86)', r'C:\Program Files (x86)')
-    sys32 = os.path.join(win, 'System32')
-    exe = {'Steps Recorder': os.path.join(sys32, 'psr.exe'), 'Math Recognizer': os.path.join(pf, r'Common Files\Microsoft Shared\Ink\mip.exe'),
-           'PowerShell ISE': os.path.join(sys32, r'WindowsPowerShell\v1.0\powershell_ise.exe'), 'Internet Explorer mode': os.path.join(pf, r'Internet Explorer\iexplore.exe'),
-           'Fax and Scan': os.path.join(sys32, 'WFS.exe'), 'Legacy Windows Media Player': os.path.join(pf, r'Windows Media Player\wmplayer.exe'),
-           'WordPad': os.path.join(pf, r'Windows NT\Accessories\wordpad.exe'), 'Quick Assist (legacy)': os.path.join(sys32, 'quickassist.exe'),
-           'Remove OneDrive': os.path.join(env('LOCALAPPDATA', ''), r'Microsoft\OneDrive\OneDrive.exe'),
-           'Hardware clock in UTC': os.path.join(sys32, 'timedate.cpl'), 'Reserved storage off': os.path.join(sys32, 'cleanmgr.exe'),
-           'WinSxS cleanup + ResetBase': os.path.join(sys32, 'cleanmgr.exe'), 'Hibernation off': os.path.join(sys32, 'powercfg.cpl'),
-           'Fast startup off': os.path.join(sys32, 'powercfg.cpl'), 'Remote Desktop off': os.path.join(sys32, 'mstsc.exe'),
-           'Print Spooler off': os.path.join(sys32, 'printui.exe'), 'Search indexer': os.path.join(sys32, 'SearchIndexer.exe')}
-    for t in T:
-        if t.name in exe:
-            t.exe = exe[t.name]
-        elif t.cat == 'Edge':
-            t.exe = os.path.join(pf86, r'Microsoft\Edge\Application\msedge.exe')
-        elif t.cat in ('Shell 10-style', 'Search'):
-            t.exe = os.path.join(win, 'explorer.exe')
-    return T
+    out = []
+    for f in sorted(os.listdir(CATALOG)) if os.path.isdir(CATALOG) else []:
+        if not f.endswith('.json'):
+            continue
+        with open(os.path.join(CATALOG, f), encoding='utf-8-sig') as fh:
+            c = json.load(fh)
+        if c.get('persistent') and MODE != 'persistent':
+            continue
+        for e in c['tweaks']:
+            try:
+                t = fromEntry(c['cat'], e)
+            except (KeyError, IndexError, TypeError, ValueError) as x:
+                raise ValueError(f"catalog/{f}: {e.get('name', '?')}: {x!r}") from x
+            t.tags = set(c.get('tags', [])) | set(e.get('tags', []))
+            exe = e.get('exe') or c.get('exe')
+            t.exe = os.path.expandvars(exe) if exe else None
+            out.append(t)
+    return out
 
 
 def doApply(t, want):
