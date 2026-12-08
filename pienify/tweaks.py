@@ -221,7 +221,12 @@ UNINST = [(HKLM, r'SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall'), (HKLM,
 
 def installed(pattern):
     rx = re.compile(pattern, re.I)
-    return any(rx.search(str(regGet(h, p + '\\' + k, 'DisplayName') or '')) for h, p in UNINST for k in regKeys(h, p))
+    for h, p in UNINST:
+        for k in regKeys(h, p):
+            if rx.search(str(regGet(h, p + '\\' + k, 'DisplayName') or '')):
+                ico = str(regGet(h, p + '\\' + k, 'DisplayIcon') or '').split(',')[0].strip('" ')
+                return ico if ico.lower().endswith(('.exe', '.ico', '.dll')) and os.path.isfile(ico) else True
+    return False
 
 
 def wingetTw(cat, wid, match, name, **kw):
@@ -229,7 +234,13 @@ def wingetTw(cat, wid, match, name, **kw):
         return lambda: runOk(['winget', verb, '--id', wid, '-e', '--source', 'winget', '--silent', '--disable-interactivity',
                               '--accept-source-agreements', *extra], 1800)
 
-    t = Tw(cat, name, lambda: installed(match), cmd('install', '--accept-package-agreements'), cmd('uninstall'), **kw)
+    def check():
+        r = installed(match)
+        if isinstance(r, str) and not (t.exe and os.path.isfile(t.exe)):
+            t.exe = r
+        return bool(r)
+
+    t = Tw(cat, name, check, cmd('install', '--accept-package-agreements'), cmd('uninstall'), **kw)
     t.suffix = ('winget.desc', {})
     t.tr()
     return t
