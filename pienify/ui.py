@@ -63,10 +63,12 @@ class UI:
         s.sys = sysLines()
         s.mmode = 'auto'
         s.mrect = None
-        s.cats = []
+        s.cats, s.catSec = [], {}
         for t in tws:
             if t.cat not in s.cats:
                 s.cats.append(t.cat)
+                s.catSec[t.cat] = t.section
+        s.cleanCats = [c for c in s.cats if s.catSec[c] == 'cleaning']
         s.ci = s.ti = s.top = s.ctop = s.pane = s.chatOff = 0
         s.focus = 'tweaks'
         s.small = s.icons = False
@@ -340,14 +342,24 @@ class UI:
         s.zone(iy, ix, lh, lw, 'catlist')
         s.zone(iy, ix + lw + 1, lh, iw - lw - 1, 'itemlist')
         foc = s.focus == 'tweaks'
-        if s.ci < s.ctop:
-            s.ctop = s.ci
-        if s.ci >= s.ctop + lh:
-            s.ctop = s.ci - lh + 1
+        rows, prev = [], None
+        for i, c in enumerate(s.cats):
+            if s.catSec[c] != prev:
+                prev = s.catSec[c]
+                rows.append(('hdr', prev))
+            rows.append(('cat', i))
+        ri = rows.index(('cat', s.ci))
+        if ri - 1 < s.ctop:
+            s.ctop = max(0, ri - 1 if rows[ri - 1][0] == 'hdr' else ri)
+        if ri >= s.ctop + lh:
+            s.ctop = ri - lh + 1
         for r in range(lh):
-            i = s.ctop + r
-            if i >= len(s.cats):
+            if s.ctop + r >= len(rows):
                 break
+            kind, i = rows[s.ctop + r]
+            if kind == 'hdr':
+                s.put(iy + r, ix, f" == {T('sec.' + i)} ==".ljust(lw), s.a('pink') | curses.A_BOLD, lw)
+                continue
             cat = s.cats[i]
             ts = [t for t in s.tws if t.cat == cat]
             done = sum(1 for t in ts if t.state is True)
