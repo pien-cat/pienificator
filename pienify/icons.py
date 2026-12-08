@@ -247,6 +247,10 @@ def realIcon(t):
                 pass
         return img
     cached = loadFirst([cp])
-    if not cached:
-        fetchStore(t)
-    return cached
+    if cached:
+        return cached
+    bundled = t.icon and loadFirst([os.path.join(USER, t.icon + '.png'), os.path.join(ASSETS, t.icon + '.png')])
+    if bundled:
+        return bundled
+    fetchStore(t)
+    return None
