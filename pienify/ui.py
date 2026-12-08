@@ -1012,6 +1012,10 @@ class UI:
             else:
                 s.pend[t] = False
         else:
+            req = s.missing(t)
+            if req:
+                s.say('P-chan', T('say.requires', name=req.label), 'bad')
+                return
             rivals = [o for o in s.tws if t.group and o is not t and o.group == t.group]
             busy = [o for o in rivals if o.state is True and s.pend.get(o) is not False]
             if busy:
@@ -1022,6 +1026,10 @@ class UI:
                     del s.pend[o]
             s.pend[t] = True
 
+    def missing(s, t):
+        req = t.requires and next((o for o in s.tws if tid(o) == t.requires), None)
+        return req if req and req.state is not True else None
+
     def recommend(s, cats):
         n = 0
         for t in s.tws:
@@ -1031,7 +1039,7 @@ class UI:
         s.say('P-chan', T('say.recommended' if n else 'say.recommended0', n=n))
 
     def selectAll(s, cats):
-        ts = [t for t in s.tws if t.cat in cats and not t.action and t.state is False]
+        ts = [t for t in s.tws if t.cat in cats and not t.action and t.state is False and not s.missing(t)]
         taken = {o.group for o in s.tws if o.group and o.state is True}
         ts = [t for i, t in enumerate(ts) if not t.group or (t.group not in taken and all(o.group != t.group for o in ts[:i]))]
         if not ts:
