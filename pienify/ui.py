@@ -83,6 +83,8 @@ class UI:
         applyPalette()
         s.burst = 4
         s.dlgClr = s.dimRect = None
+        s.guide = Mascot('guide')
+        s.guide.whole, s.guide.noBg, s.guide.cell = True, False, mascot.cell
         s.tmoV = 3000
         s.hit, s.dhit, s.lastClick = [], [], (0, None)
         try:
@@ -1193,7 +1195,7 @@ class UI:
                 paras.append(p)
                 continue
             n = len(paras)
-            for c in (m.credit for m in (s.mascot, s.work) if m.credit):
+            for c in (m.credit for m in (s.mascot, s.work, s.guide) if m.credit):
                 url = next((l for l in c[1:] if LINK.fullmatch(l)), None)
                 paras.append(f' - [{c[0]}]({url})' + '  '.join([''] + [l for l in c[1:] if l != url]) if url else ' - ' + '  '.join(c))
             if len(paras) == n:
