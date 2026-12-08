@@ -1,0 +1,721 @@
+{
+ "ui": {
+  "title.tweaks": "Tweaks.exe",
+  "title.stats": "stats.exe",
+  "title.chat": "pienChat",
+  "foot.tweaks": "Space toggle  A all  T templates  G go  Tab pane  ? help",
+  "foot.stats": "I credits",
+  "foot.chat": "wheel scrolls",
+  "gauge.bloat": "BLOAT",
+  "gauge.spying": "SPYING",
+  "gauge.nags": "NAGS",
+  "sys.build": "build {build}",
+  "sys.disk": "{drv} {free}/{total}G free  RAM {ram}G",
+  "say.hi": "hi Ame-chan~ lemme look at your computah first pls (o_o)",
+  "say.dry": "DRY RUN: I will pretend to do everything and touch nothing. promise (^_^)",
+  "pet": [
+   "nya... (^_^)",
+   "pien (;_;)",
+   "Ame, did you remove Copilot yet?",
+   "more debloat. MORE.",
+   "I was watching you click things (o_o)",
+   "headpats accepted (^_^)"
+  ],
+  "menu.title": "pien menu",
+  "menu": [
+   "Apply queue",
+   "Queue...",
+   "Templates...",
+   "Chat log",
+   "Recommend everything",
+   "Select all everywhere",
+   "Clear queue",
+   "Rescan system",
+   "Help",
+   "Credits",
+   "Quit"
+  ],
+  "state.action": "one-shot action",
+  "state.on": "applied",
+  "state.off": "not applied",
+  "state.na": "not on this system",
+  "state.unknown": "unknown",
+  "risk": [
+   "safe",
+   "careful",
+   "risky"
+  ],
+  "flag.rec": "recommended",
+  "flag.opt": "optional",
+  "flag.reboot": "reboot",
+  "flag.oneway": "one-way",
+  "go.label": "GO! >>",
+  "go.queued": "{n} queued",
+  "go.empty": "queue empty",
+  "task.admin": "admin",
+  "task.ro": "read-only",
+  "dry": "DRY RUN",
+  "small": "window too small, Ame... need 60x16 (;_;)",
+  "art": "art: {who}",
+  "more": "... and {n} more",
+  "btn.ok": "OK",
+  "btn.yes": "Yes",
+  "btn.no": "No",
+  "btn.cancel": "Cancel",
+  "chat.title": "pienChat - full log",
+  "chat.foot": "Up/Down PgUp/PgDn Home/End wheel  Esc close",
+  "queue.empty": "queue is empty (^_^)",
+  "queue.title": "queue - {n} change(s)",
+  "queue.foot": "Space/Del unqueue  C clear  G go  Esc close",
+  "queue.btns": [
+   "[ Unqueue ]",
+   "[ Clear all ]",
+   "[ Go! ]",
+   "[ Close ]"
+  ],
+  "count.apply": "+{n} to apply",
+  "count.revert": "-{n} to revert",
+  "say.queueCleared": "queue cleared",
+  "say.unqueued": "unqueued {name}",
+  "say.mascotBroke": "mascot broke: {e} (;_;)",
+  "say.artBroke": "credits art broke: {e} (;_;)",
+  "say.opening": "opening {href}",
+  "say.cannotOpen": "cannot open {href}: {e}",
+  "scan": [
+   "scanning your windows...",
+   "Ame please wait (o_o)"
+  ],
+  "say.scanned": "scanned {n} tweaks: {on} applied, {off} still needy",
+  "say.nothingQueued": "nothing queued. press Space on something first (-_-;)",
+  "noadmin": [
+   "I need admin rights for that, Ame (;_;)",
+   "Start me through pien.cmd, it elevates itself."
+  ],
+  "noadmin.title": "no admin",
+  "say.later": "ok... maybe later then",
+  "say.apply": "apply {n} change(s)",
+  "say.ok": "ok: {name}",
+  "say.fail": "FAIL: {name}: {e}",
+  "log.ok": "ok    {sign} {name}",
+  "log.fail": "FAIL  {name}: {e}",
+  "sum.ok": "{ok} ok, {bad} failed (^_^)",
+  "sum.bad": "{ok} ok, {bad} failed pien (;_;)",
+  "sum.dry": " [dry run: R shows the real state]",
+  "sum.reboot": " - a reboot would make it all stick",
+  "done.reboot": "a reboot would make it all stick, Ame",
+  "done.title": "done",
+  "done.titleBad": "pien...",
+  "confirm.title": "apply {n} change(s)?",
+  "confirm.reboot": "{n} want a reboot",
+  "confirm.oneway": "{n} of them are one-way, no undo",
+  "confirm.undoable": "everything here can be undone",
+  "confirm.btns": [
+   "[ Go! ]",
+   "[ Cancel ]"
+  ],
+  "work.title": "pien.exe - working {i}/{n}",
+  "work.busy": "P-chan is working on it...",
+  "work.done": "all done! (^_^)",
+  "work.ok": "{n} ok",
+  "work.failed": "{n} failed",
+  "work.left": "{n} left",
+  "say.na": "{name}: not on this system",
+  "say.oneway": "{name}: one-way, I cannot undo that (;_;)",
+  "say.recommended": "queued {n} recommended tweak(s) (^_^)",
+  "say.recommended0": "queued 0 recommended tweak(s)",
+  "say.nothingLeft": "nothing left to select here (^_^)",
+  "say.unselected": "unselected {n} tweak(s)",
+  "say.selected": "selected {n} tweak(s)",
+  "say.selectedOpt": "selected {n} tweak(s), {opt} of them optional - check before GO",
+  "tpl.title": "templates.exe",
+  "tpl.foot": "Enter load  S save  Del delete  Esc close",
+  "tpl.oneway": "{n} one-way",
+  "tpl.replaces": "loading replaces the current queue",
+  "tpl.fills": "loading fills the queue, GO applies it",
+  "tpl.btns": [
+   "[ Load ]",
+   "[ Save current ]",
+   "[ Delete ]",
+   "[ Close ]"
+  ],
+  "say.tplLoaded": "template '{name}': {n} change(s) queued - press GO when ready",
+  "say.tplEmpty": "template '{name}': nothing to do (^_^)",
+  "tpl.saveTitle": "save template",
+  "tpl.saveLabel": "{n} tweak(s) will be in it. name:",
+  "tpl.saved": "saved \"{name}\"",
+  "say.tplSaved": "template '{name}' saved ({n} tweaks)",
+  "tpl.delAsk": "delete template '{name}'?",
+  "tpl.delTitle": "delete",
+  "tpl.deleted": "deleted",
+  "tpl.delFailed": "delete failed: {e}",
+  "tpl.savedBy": "saved by Ame {date}",
+  "help.title": "help.txt",
+  "help": [
+   "Tab                      categories <-> tweaks",
+   "Up/Down, PgUp/PgDn       move",
+   "Space                    queue toggle (+ on / - off)",
+   "Enter                    details",
+   "A / Ctrl+A               select all in category (again: unselect)",
+   "G / Ctrl+Enter / [GO!]   apply queue",
+   "U  clear queue          T  templates",
+   "C  recommended in category",
+   "P  recommended everywhere",
+   "R  rescan system",
+   "I  credits               Q  quit",
+   "",
+   "mouse: click selects, click [ ] or double-click toggles,",
+   "       right-click details, wheel scrolls (pienChat too), \"pien\" opens the menu",
+   "",
+   "[x] applied  [ ] not applied  [~] not on system  [?] unknown  [>] action",
+   "tags:  R reboot   ! one-way   * recommended"
+  ],
+  "details.cat": "category: {cat}",
+  "credits.title": "credits.txt",
+  "credits.foot": "wheel/arrows scroll  click links  Esc close",
+  "credits.noArt": " - none yet, all art here is built-in",
+  "credits": [
+   "Pienificator v{version}",
+   "",
+   "made by [Yuki](https://github.com/pchan-dc) / [moe](https://github.com/moe-takasaki)",
+   "",
+   "Thanks to these artists for the in-app art:",
+   "{artists}",
+   "",
+   "Huge thanks to WSS playground and everyone who made NSO - the game, its characters and art belong to them.",
+   "For everyone who loves that aesthetic as much as I do:",
+   "PLEASE HELP WSS MAKE MONEY FROM GAME NOT FROM WEIRDLY-MADE ANIME. [BUY DAMN NSO GAME](https://store.steampowered.com/search/?term=NEEDY+STREAMER+OVERLOAD)",
+   "",
+   "Thanks microslop coprorawtion for microslop icons (and a reason for this software to exist).",
+   "",
+   "Ideas, fixes or anything else - feel free to [mail me](shigotomail.png@gmail.com) or use GitHub Issues / PRs.",
+   "",
+   "If you are an artist whose work is used in this software, [contact me to request removal](shigotomail.png@gmail.com): it will be removed from the cloud ASAP, and from computers where it was downloaded with the next app auto-update."
+  ],
+  "wiz.add": "Add {name}?",
+  "wiz.title": "hi Ame (^_^)",
+  "max": [
+   "Ame, this window is too small for me (;_;)",
+   "maximize it, I look much better big."
+  ],
+  "max.title": "pien.exe",
+  "max.btns": [
+   "Maximize it",
+   "Continue anyway"
+  ],
+  "ro": [
+   "I am running without admin rights.",
+   "Looking is fine, changing things is not."
+  ],
+  "ro.title": "read-only",
+  "quit": [
+   "{n} change(s) not applied.",
+   "you are just going to leave me like this?? (;_;)"
+  ],
+  "quit.title": "quit?",
+  "appx.desc": "Removes {pkg} for all users. Undo reinstalls it from the Microsoft Store (internet needed; packages that are not in the Store stay removed).",
+  "cap.desc": "Windows capability. Undo downloads it again straight from Windows Update, past the WSUS block (internet needed).",
+  "note.dry": "dry run, nothing touched",
+  "note.restored": "restored what you had before",
+  "note.default": "reverted to Windows default",
+  "note.freed": "freed {mb} MB",
+  "note.rp": "restore point created",
+  "note.rpFail": "restore point failed: {e}",
+  "note.reinstalled": "reinstalled from Microsoft Store ({pid})",
+  "err.storePage": "winget does not offer it (Store id {pid}), opened its Store page: install it there, then press R",
+  "err.notInStore": "not in Microsoft Store, it stays removed"
+ },
+ "boot": {
+  "title": "Pienify! ~ pien (;_;)",
+  "removed": "Pienify! removed: {0}, PATH entry, Start menu shortcut",
+  "enter": "Enter",
+  "tagline": "  ~ your windows is way too needy ~  pien (;_;)",
+  "hello": "  hi Ame. let me look at you first...",
+  "build": "  {0} {1} {2}  build {3}.{4}",
+  "disk": "  {0} {1} / {2} GB free    RAM: {3} GB",
+  "version": "  Pienify! v{0}",
+  "dlPython": "  downloading python {0} ...",
+  "dlCurses": "  downloading windows-curses {0} ...",
+  "rtReady": "  runtime ready: {0}",
+  "dlUpdate": "  downloading Pienify! {0} ...",
+  "updated": "  updated to {0}",
+  "needRt": "  I need a tiny runtime to draw my UI (Python + curses).",
+  "keepOrTemp": "  install it for keeps, or download it to temp every single time like a menhera?",
+  "askRt": "  Install Python {0} + curses (~13 MB download, ~45 MB on disk) to \"{1}\"?",
+  "newVer": "  new version! {0} -> {1}",
+  "askUpdate": "  download and install it now?",
+  "updFail": "  update failed, staying on {0}: {1}",
+  "appUpd": "  app {0} -> {1} (from {2})",
+  "error": "  ERROR: {0}"
+ },
+ "cats": {
+  "Apps": "Apps",
+  "Copilot & AI": "Copilot & AI",
+  "Telemetry": "Telemetry",
+  "Ads & nags": "Ads & nags",
+  "Search": "Search",
+  "Shell 10-style": "Shell 10-style",
+  "Edge": "Edge",
+  "Updates": "Updates",
+  "Services": "Services",
+  "Security": "Security",
+  "Disk": "Disk",
+  "Components": "Components",
+  "Misc": "Misc",
+  "Pienify!": "Pienify!"
+ },
+ "templates": {
+  "Recommended": {
+   "name": "Recommended",
+   "desc": "Everything marked with * in the list. Sane default for any PC."
+  },
+  "Privacy": {
+   "name": "Privacy",
+   "desc": "Telemetry, Copilot & AI, ads and nags, web search, Edge junk. Apps and system stay as they are."
+  },
+  "Clean shell": {
+   "name": "Clean shell",
+   "desc": "Windows 10 feel: Start on the left, classic context menu, no ads, no Bing in search."
+  },
+  "Gamer-safe": {
+   "name": "Gamer-safe",
+   "desc": "Recommended, but Xbox apps and services stay and Windows Update keeps working: anti-cheats and Game Pass want both."
+  },
+  "Offline box": {
+   "name": "Offline box",
+   "desc": "Single-purpose machine that never needs patches (flashing tools, lab PCs): everything except vendor tools and a few harmless inbox apps."
+  },
+  "Undo Pienify": {
+   "name": "Undo Pienify",
+   "desc": "Put back exactly what Pienify changed, from its journal: your old values, service modes, removed Store apps. Settings you made yourself before Pienify are not touched."
+  }
+ },
+ "tweaks": {
+  "Apps/Copilot app": {
+   "name": "Copilot app"
+  },
+  "Apps/Copilot provider": {
+   "name": "Copilot provider"
+  },
+  "Apps/News (Bing)": {
+   "name": "News (Bing)"
+  },
+  "Apps/Weather (Bing)": {
+   "name": "Weather (Bing)"
+  },
+  "Apps/Bing Search": {
+   "name": "Bing Search"
+  },
+  "Apps/Get Help": {
+   "name": "Get Help"
+  },
+  "Apps/Tips": {
+   "name": "Tips"
+  },
+  "Apps/Microsoft 365 hub": {
+   "name": "Microsoft 365 hub"
+  },
+  "Apps/Solitaire Collection": {
+   "name": "Solitaire Collection"
+  },
+  "Apps/People": {
+   "name": "People"
+  },
+  "Apps/Power Automate": {
+   "name": "Power Automate"
+  },
+  "Apps/Microsoft To Do": {
+   "name": "Microsoft To Do"
+  },
+  "Apps/Feedback Hub": {
+   "name": "Feedback Hub"
+  },
+  "Apps/Maps": {
+   "name": "Maps"
+  },
+  "Apps/Phone Link": {
+   "name": "Phone Link"
+  },
+  "Apps/Movies & TV": {
+   "name": "Movies & TV"
+  },
+  "Apps/Cortana": {
+   "name": "Cortana"
+  },
+  "Apps/New Outlook": {
+   "name": "New Outlook"
+  },
+  "Apps/Mail & Calendar": {
+   "name": "Mail & Calendar"
+  },
+  "Apps/Dev Home": {
+   "name": "Dev Home"
+  },
+  "Apps/Xbox app": {
+   "name": "Xbox app"
+  },
+  "Apps/Xbox Game Bar": {
+   "name": "Xbox Game Bar"
+  },
+  "Apps/Xbox Game Overlay": {
+   "name": "Xbox Game Overlay"
+  },
+  "Apps/Xbox Speech-to-Text": {
+   "name": "Xbox Speech-to-Text"
+  },
+  "Apps/Xbox TCUI": {
+   "name": "Xbox TCUI"
+  },
+  "Apps/Mixed Reality Portal": {
+   "name": "Mixed Reality Portal"
+  },
+  "Apps/Skype": {
+   "name": "Skype"
+  },
+  "Apps/Journal": {
+   "name": "Journal"
+  },
+  "Apps/Edge Game Assist": {
+   "name": "Edge Game Assist"
+  },
+  "Apps/Quick Assist": {
+   "name": "Quick Assist"
+  },
+  "Apps/Family Safety": {
+   "name": "Family Safety"
+  },
+  "Apps/Cross Device": {
+   "name": "Cross Device"
+  },
+  "Apps/Widgets": {
+   "name": "Widgets"
+  },
+  "Apps/Clipchamp": {
+   "name": "Clipchamp"
+  },
+  "Apps/Teams": {
+   "name": "Teams"
+  },
+  "Apps/Teams (classic)": {
+   "name": "Teams (classic)"
+  },
+  "Apps/Media Player": {
+   "name": "Media Player"
+  },
+  "Apps/Sound Recorder": {
+   "name": "Sound Recorder"
+  },
+  "Apps/Clock": {
+   "name": "Clock"
+  },
+  "Apps/Sticky Notes": {
+   "name": "Sticky Notes"
+  },
+  "Apps/Intel Arc Software": {
+   "name": "Intel Arc Software",
+   "desc": "Vendor tool, drivers stay."
+  },
+  "Apps/Realtek Audio Control": {
+   "name": "Realtek Audio Control",
+   "desc": "Vendor tool, drivers stay."
+  },
+  "Apps/Synaptics Utilities": {
+   "name": "Synaptics Utilities",
+   "desc": "Vendor tool, drivers stay."
+  },
+  "Apps/Dolby Access": {
+   "name": "Dolby Access",
+   "desc": "Vendor tool, drivers stay."
+  },
+  "Copilot & AI/Turn off Windows Copilot": {
+   "name": "Turn off Windows Copilot",
+   "desc": "Copilot policy for machine and user, hides the taskbar button."
+  },
+  "Copilot & AI/Block Recall snapshots": {
+   "name": "Block Recall snapshots",
+   "desc": "No screen snapshots, Recall cannot be enabled."
+  },
+  "Copilot & AI/Turn off Click to Do": {
+   "name": "Turn off Click to Do",
+   "desc": "No AI actions overlay on screen content."
+  },
+  "Copilot & AI/Disable Recall component": {
+   "name": "Disable Recall component",
+   "desc": "Turns off the Recall optional feature itself."
+  },
+  "Copilot & AI/No AI in Paint": {
+   "name": "No AI in Paint",
+   "desc": "Cocreator, generative fill and image creator off."
+  },
+  "Copilot & AI/No AI in Notepad": {
+   "name": "No AI in Notepad",
+   "desc": "Rewrite / summarize features off."
+  },
+  "Telemetry/Minimum diagnostic data": {
+   "name": "Minimum diagnostic data",
+   "desc": "AllowTelemetry=0. On Home/Pro Windows treats it as \"Required\" (the floor); true zero is Enterprise/Education only."
+  },
+  "Telemetry/Telemetry services": {
+   "name": "Telemetry services",
+   "desc": "Connected User Experiences (DiagTrack) and WAP push routing."
+  },
+  "Telemetry/Telemetry scheduled tasks": {
+   "name": "Telemetry scheduled tasks",
+   "desc": "Compatibility Appraiser, CEIP, disk diagnostics, feedback, error queue."
+  },
+  "Telemetry/No advertising ID": {
+   "name": "No advertising ID",
+   "desc": "Per-app advertising ID off (policy + user)."
+  },
+  "Telemetry/No activity history": {
+   "name": "No activity history",
+   "desc": "Timeline / activity feed collection and upload off."
+  },
+  "Telemetry/No tailored experiences": {
+   "name": "No tailored experiences",
+   "desc": "No tips and ads based on your diagnostic data."
+  },
+  "Telemetry/No typing & inking collection": {
+   "name": "No typing & inking collection",
+   "desc": "Implicit text and ink collection off."
+  },
+  "Telemetry/No feedback requests": {
+   "name": "No feedback requests",
+   "desc": "Windows never asks \"how likely are you to recommend\"."
+  },
+  "Telemetry/No CEIP / inventory": {
+   "name": "No CEIP / inventory",
+   "desc": "Customer Experience Improvement Program and app telemetry engine off."
+  },
+  "Telemetry/No error reporting upload": {
+   "name": "No error reporting upload",
+   "desc": "Windows Error Reporting policy off."
+  },
+  "Ads & nags/Kill content delivery": {
+   "name": "Kill content delivery",
+   "desc": "Suggested apps, silent app installs, lock screen \"fun facts\", Settings suggestions."
+  },
+  "Ads & nags/No consumer features": {
+   "name": "No consumer features",
+   "desc": "Policy against promoted apps and cloud content (fully honored on Enterprise/Education)."
+  },
+  "Ads & nags/No Spotlight wallpapers": {
+   "name": "No Spotlight wallpapers",
+   "desc": "Desktop Spotlight and \"learn about this picture\" off. Pick your own wallpaper after."
+  },
+  "Ads & nags/No \"finish setting up\" screen": {
+   "name": "No \"finish setting up\" screen",
+   "desc": "The post-update \"let's finish setting up your device\" nag."
+  },
+  "Ads & nags/No tip notifications": {
+   "name": "No tip notifications",
+   "desc": "Suggested toast notifications off."
+  },
+  "Ads & nags/No Start recommendations": {
+   "name": "No Start recommendations",
+   "desc": "Recommended apps/tips and account nags in Start."
+  },
+  "Ads & nags/No sync provider ads": {
+   "name": "No sync provider ads",
+   "desc": "OneDrive / M365 ads inside File Explorer."
+  },
+  "Search/No Bing / web results": {
+   "name": "No Bing / web results",
+   "desc": "Start search stays local."
+  },
+  "Search/No search highlights": {
+   "name": "No search highlights",
+   "desc": "No doodles and trending stuff in the search box."
+  },
+  "Search/Search as icon": {
+   "name": "Search as icon",
+   "desc": "Taskbar search shrinks to an icon."
+  },
+  "Shell 10-style/Start on the left": {
+   "name": "Start on the left",
+   "desc": "Taskbar icons aligned left."
+  },
+  "Shell 10-style/Classic context menu": {
+   "name": "Classic context menu",
+   "desc": "Full right-click menu without \"Show more options\"."
+  },
+  "Shell 10-style/Show file extensions": {
+   "name": "Show file extensions",
+   "desc": "Because .pdf.exe is a thing."
+  },
+  "Shell 10-style/Explorer opens This PC": {
+   "name": "Explorer opens This PC",
+   "desc": "Instead of Home with \"recommended\" files."
+  },
+  "Shell 10-style/No Chat / Teams button": {
+   "name": "No Chat / Teams button",
+   "desc": "Taskbar chat icon off."
+  },
+  "Edge/Edge without junk": {
+   "name": "Edge without junk",
+   "desc": "No Copilot sidebar, shopping, Rewards, first-run, recommendations, diag data."
+  },
+  "Edge/Edge not in background": {
+   "name": "Edge not in background",
+   "desc": "No startup boost, no running after close."
+  },
+  "Updates/Block Windows Update (Store-safe)": {
+   "name": "Block Windows Update (Store-safe)",
+   "desc": "OS updates go to a dead WSUS at 127.0.0.1, automatic updates and the \"check online\" link are off. Microsoft Store keeps working. Security patches stop: your call."
+  },
+  "Updates/No driver updates via WU": {
+   "name": "No driver updates via WU",
+   "desc": "Drivers never come from Windows Update."
+  },
+  "Updates/Update Orchestrator off": {
+   "name": "Update Orchestrator off",
+   "desc": "UsoSvc: schedules scans, downloads and reboots."
+  },
+  "Updates/Update Medic off": {
+   "name": "Update Medic off",
+   "desc": "WaaSMedicSvc: the thing that \"repairs\" disabled update services."
+  },
+  "Updates/No P2P update sharing": {
+   "name": "No P2P update sharing",
+   "desc": "Delivery Optimization: HTTP only, no seeding to LAN/Internet."
+  },
+  "Updates/Clean update download cache": {
+   "name": "Clean update download cache",
+   "desc": "Deletes SoftwareDistribution\\Download. Staged updates are gone."
+  },
+  "Services/Xbox services": {
+   "name": "Xbox services",
+   "desc": "Xbox Live auth, cloud saves, networking, accessories."
+  },
+  "Services/Downloaded Maps Manager": {
+   "name": "Downloaded Maps Manager",
+   "desc": "Offline maps."
+  },
+  "Services/Retail Demo": {
+   "name": "Retail Demo",
+   "desc": "Store display mode."
+  },
+  "Services/Wallet": {
+   "name": "Wallet",
+   "desc": "Wallet clients."
+  },
+  "Services/Phone service": {
+   "name": "Phone service",
+   "desc": "Telephony state."
+  },
+  "Services/Fax": {
+   "name": "Fax",
+   "desc": "It is 2026."
+  },
+  "Services/Error Reporting service": {
+   "name": "Error Reporting service",
+   "desc": "Crash report collection."
+  },
+  "Services/Insider service": {
+   "name": "Insider service",
+   "desc": "Windows Insider Program."
+  },
+  "Services/Search indexer": {
+   "name": "Search indexer",
+   "desc": "File search gets slower, disk churn stops."
+  },
+  "Services/SysMain (Superfetch)": {
+   "name": "SysMain (Superfetch)",
+   "desc": "Mostly useless on NVMe."
+  },
+  "Services/No background UWP apps": {
+   "name": "No background UWP apps",
+   "desc": "Force-deny background for Store apps. Breaks background sync/notifications of MSIX apps."
+  },
+  "Security/Print Spooler off": {
+   "name": "Print Spooler off",
+   "desc": "No printer = no PrintNightmare."
+  },
+  "Security/SMB server off": {
+   "name": "SMB server off",
+   "desc": "No file sharing FROM this PC. Accessing other shares still works."
+  },
+  "Security/NetBIOS over TCP/IP off": {
+   "name": "NetBIOS over TCP/IP off",
+   "desc": "All current adapters. New adapters get the default again."
+  },
+  "Security/SMB1 off": {
+   "name": "SMB1 off",
+   "desc": "The protocol WannaCry loved."
+  },
+  "Security/Remote Desktop off": {
+   "name": "Remote Desktop off",
+   "desc": "Deny incoming RDP."
+  },
+  "Security/Remote Assistance off": {
+   "name": "Remote Assistance off",
+   "desc": "No unsolicited help."
+  },
+  "Security/WinRM off": {
+   "name": "WinRM off",
+   "desc": "Remote management."
+  },
+  "Security/Public network: block all inbound": {
+   "name": "Public network: block all inbound",
+   "desc": "Ignores allow-rules on Public networks (cafes, hotels). Private/Domain untouched."
+  },
+  "Disk/Hibernation off": {
+   "name": "Hibernation off",
+   "desc": "Deletes hiberfil.sys (about the size of your RAM)."
+  },
+  "Disk/Fast startup off": {
+   "name": "Fast startup off",
+   "desc": "Real shutdowns. Mandatory for dual boot."
+  },
+  "Disk/Reserved storage off": {
+   "name": "Reserved storage off",
+   "desc": "Frees ~7 GB kept for updates."
+  },
+  "Disk/WinSxS cleanup + ResetBase": {
+   "name": "WinSxS cleanup + ResetBase",
+   "desc": "Several GB back. Installed updates become permanent. Takes minutes."
+  },
+  "Components/Steps Recorder": {
+   "name": "Steps Recorder"
+  },
+  "Components/Math Recognizer": {
+   "name": "Math Recognizer"
+  },
+  "Components/PowerShell ISE": {
+   "name": "PowerShell ISE"
+  },
+  "Components/Internet Explorer mode": {
+   "name": "Internet Explorer mode"
+  },
+  "Components/Fax and Scan": {
+   "name": "Fax and Scan"
+  },
+  "Components/Legacy Windows Media Player": {
+   "name": "Legacy Windows Media Player"
+  },
+  "Components/WordPad": {
+   "name": "WordPad"
+  },
+  "Components/Quick Assist (legacy)": {
+   "name": "Quick Assist (legacy)"
+  },
+  "Components/Windows Hello Face": {
+   "name": "Windows Hello Face"
+  },
+  "Misc/Remove OneDrive": {
+   "name": "Remove OneDrive",
+   "desc": "Uninstalls the OneDrive client. Undo installs it again with winget (internet needed)."
+  },
+  "Misc/Hardware clock in UTC": {
+   "name": "Hardware clock in UTC",
+   "desc": "RealTimeIsUniversal=1 so Linux and Windows agree on time."
+  },
+  "Pienify!/\"pien\" command": {
+   "name": "\"pien\" command",
+   "desc": "Adds {appdir} to your PATH so \"pien\" works from any terminal."
+  },
+  "Pienify!/Start menu shortcut": {
+   "name": "Start menu shortcut",
+   "desc": "Pienify! in Start."
+  }
+ }
+}
