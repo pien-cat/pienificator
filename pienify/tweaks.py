@@ -1,4 +1,4 @@
-import ctypes, json, os, shutil, time, winreg
+import ctypes, json, os, re, shutil, time, winreg
 from . import journal
 from .config import APPDIR, DRY, KEEP, LNK, MODE
 from .lang import T, tw
@@ -215,6 +215,26 @@ def featTw(cat, feat, name, **kw):
     return Tw(cat, name, check, on, off, reboot=True, snap=lambda: (P.get('feats') or {}).get(feat), restore=restore, **kw)
 
 
+UNINST = [(HKLM, r'SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall'), (HKLM, r'SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall'),
+          (HKCU, r'Software\Microsoft\Windows\CurrentVersion\Uninstall')]
+
+
+def installed(pattern):
+    rx = re.compile(pattern, re.I)
+    return any(rx.search(str(regGet(h, p + '\\' + k, 'DisplayName') or '')) for h, p in UNINST for k in regKeys(h, p))
+
+
+def wingetTw(cat, wid, match, name, **kw):
+    def cmd(verb, *extra):
+        return lambda: runOk(['winget', verb, '--id', wid, '-e', '--source', 'winget', '--silent', '--disable-interactivity',
+                              '--accept-source-agreements', *extra], 1800)
+
+    t = Tw(cat, name, lambda: installed(match), cmd('install', '--accept-package-agreements'), cmd('uninstall'), **kw)
+    t.suffix = ('winget.desc', {})
+    t.tr()
+    return t
+
+
 def actionTw(cat, name, fn, **kw):
     return Tw(cat, name, None, fn, None, action=True, **kw)
 
@@ -383,6 +403,8 @@ def fromEntry(cat, e):
         return capTw(cat, e['cap'], n, **kw)
     if ty == 'feat':
         return featTw(cat, e['feature'], n, **kw)
+    if ty == 'winget':
+        return wingetTw(cat, e['id'], e['match'], n, **kw)
     if ty == 'code':
         return CUSTOM[n](cat, n, **kw)
     raise ValueError(f'unknown tweak type {ty!r}')
