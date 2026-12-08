@@ -792,9 +792,25 @@ class UI:
         s.dialog(lines, title, (), prog=prog)
 
     def rescan(s):
-        s.busy(T('scan'))
-        probe()
-        pfnMap()
+        err = []
+
+        def job():
+            try:
+                probe()
+                pfnMap()
+            except Exception as e:
+                err.append(e)
+
+        th = threading.Thread(target=job, daemon=True)
+        th.start()
+        old = s.tmoV
+        s.tmo(250)
+        while th.is_alive():
+            s.busy(T('scan'))
+            s.key()
+        s.tmo(old)
+        if err:
+            s.say('P-chan', T('say.fail', name='probe', e=err[0]), 'bad')
         s.realCache.clear()
         s.iconCache.clear()
         for t in s.tws:
