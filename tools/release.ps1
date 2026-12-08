@@ -10,7 +10,7 @@ $ver = (Get-Content (Join-Path $root 'VERSION') -Raw).Trim()
 $stage = Join-Path ([IO.Path]::GetTempPath()) "pienify-rel-$PID"
 New-Item -ItemType Directory -Force $stage, $out | Out-Null
 try {
-    foreach ($f in 'pien.cmd', 'bootstrap.ps1', 'pien.py', 'VERSION', 'assets') {
+    foreach ($f in 'pien.cmd', 'bootstrap.ps1', 'pien.py', 'VERSION', 'assets', 'translations') {
         Copy-Item (Join-Path $root $f) $stage -Recurse -Force
     }
     New-Item -ItemType Directory -Force (Join-Path $stage 'pienify') | Out-Null

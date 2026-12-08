@@ -23,7 +23,7 @@ $wcVer = '2.4.2'
 $wcUrl = 'https://files.pythonhosted.org/packages/6f/6a/1f8754de746474a049a841e139b443b250a96908d6913ccf2db9a4303584/windows_curses-2.4.2-cp314-cp314-win_amd64.whl'
 $wcSha = '6c22cb0310500dfbfe54c76354e37070e300d5473596d48ac4f9c65b2d578b6f'
 $rtTag = "python-$pyVer+windows-curses-$wcVer"
-$appItems = 'pien.cmd', 'bootstrap.ps1', 'pien.py', 'VERSION', 'pienify', 'assets'
+$appItems = 'pien.cmd', 'bootstrap.ps1', 'pien.py', 'VERSION', 'pienify', 'assets', 'translations'
 
 $me = [Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()
 if ($dryRun -and -not $fresh -and -not $env:WT_SESSION) {
