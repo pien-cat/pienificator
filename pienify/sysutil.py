@@ -135,7 +135,7 @@ try {
 } catch { $r.appx = $null }
 try { $r.caps = @(Get-WindowsCapability -Online -ErrorAction Stop | Where-Object State -eq 'Installed' | ForEach-Object { ($_.Name -split '~')[0] }) } catch { $r.caps = $null }
 $r.feats = @{}
-foreach ($f in 'Recall', 'SMB1Protocol') {
+foreach ($f in 'Recall', 'SMB1Protocol', 'VirtualMachinePlatform') {
     try { $x = Get-WindowsOptionalFeature -Online -FeatureName $f -ErrorAction Stop; $r.feats[$f] = if ($x) { "$($x.State)" } else { 'Absent' } } catch { $r.feats[$f] = $null }
 }
 $r.tasks = @{}
@@ -143,6 +143,11 @@ foreach ($t in (Get-ScheduledTask -ErrorAction SilentlyContinue)) { $r.tasks[$t.
 try { $r.fwPublic = "$((Get-NetFirewallProfile -Name Public -ErrorAction Stop).AllowInboundRules)" } catch { $r.fwPublic = $null }
 try { $o = (dism.exe /Online /Get-ReservedStorageState /English) -join "`n"; $r.reserved = if ($o -match 'Reserved storage is (\w+)') { $Matches[1].ToLower() } else { $null } } catch { $r.reserved = $null }
 $r.onedrive = (Test-Path "$env:LOCALAPPDATA\Microsoft\OneDrive\OneDrive.exe") -or (Test-Path "$env:ProgramFiles\Microsoft OneDrive\OneDrive.exe")
+$env:WSL_UTF8 = '1'
+$wslExe = "$env:ProgramFiles\WSL\wsl.exe"
+$r.wsl = Test-Path $wslExe
+$r.wslDistros = $null
+if ($r.wsl) { try { $r.wslDistros = @(& $wslExe --list --quiet 2>$null | ForEach-Object { ("$_" -replace "`0", '').Trim() } | Where-Object { $_ }) } catch {} }
 $r | ConvertTo-Json -Depth 4 -Compress
 '''
 
