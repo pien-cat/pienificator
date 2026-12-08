@@ -12,7 +12,7 @@ from .templates import builtins, plan, save, tid, userList
 from .tweaks import NA, R, doApply
 
 
-GAUGES = [('gauge.bloat', ('Apps', 'Components')), ('gauge.spying', ('Telemetry', 'Copilot & AI')), ('gauge.nags', ('Ads & nags', 'Search', 'Updates', 'Edge'))]
+GAUGES = ['gauge.bloat', 'gauge.spying', 'gauge.nags']
 
 
 FACES = ['(^_^)', '(^_^)', '(o_o)', '(-_-;)', '(;_;)', 'pien (;_;)']
@@ -265,12 +265,12 @@ class UI:
             return '~', s.a('dim')
         return '?', s.a('bad')
 
-    def gauge(s, cats):
-        ts = [t for t in s.tws if t.cat in cats and not t.action and t.state in (True, False) and t.rec]
+    def gauge(s, tag):
+        ts = [t for t in s.tws if tag in t.tags and not t.action and t.state in (True, False) and t.rec]
         return 0 if not ts else round(100 * sum(1 for t in ts if t.state is False) / len(ts))
 
     def gauges(s):
-        return [(n, s.gauge(c)) for n, c in GAUGES]
+        return [(n, s.gauge(n.replace('.', ':'))) for n in GAUGES]
 
     def bar(s, y, x, v, w, col):
         if 'fill_' + col not in s.c:
