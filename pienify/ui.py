@@ -973,7 +973,7 @@ class UI:
     def prompt(s, title, label, value=''):
         s.scr.timeout(3000)
         while True:
-            s.dialog([label, '', '> ' + value + '_'], title, ('OK', 'Cancel'))
+            s.dialog([label, '', '> ' + value + '_'], title, (T('btn.ok'), T('btn.cancel')))
             k = s.key()
             if k is None:
                 continue
@@ -1006,7 +1006,7 @@ class UI:
             w, h = min(W - 4, 100), min(H - 3, max(20, len(tpls) + 10))
             y0, x0 = (H - h) // 2, (W - w) // 2
             s.overlay(y0, x0, h, w)
-            iy, ix, ih, iw = s.frame(y0, x0, h, w, 'templates.exe', True, 'Enter load  S save  Del delete  Esc close')
+            iy, ix, ih, iw = s.frame(y0, x0, h, w, T('tpl.title'), True, T('tpl.foot'))
             lw = 26
             for r in range(ih):
                 s.put(iy + r, ix + lw + 1, '│', s.a('dark'))
@@ -1023,22 +1023,22 @@ class UI:
                 s.put(y, rx, line, s.a('dim'), rw)
             y += 2
             s.put(y, rx, T('count.apply', n=nOn), s.a('on'))
-            s.put(y, rx + 16, f'-{len(q) - nOn} to revert', s.a('bad' if len(q) - nOn else 'dim'))
-            s.put(y, rx + 34, f'{nOne} one-way', s.a('bad' if nOne else 'dim'))
+            s.put(y, rx + 16, T('count.revert', n=len(q) - nOn), s.a('bad' if len(q) - nOn else 'dim'))
+            s.put(y, rx + 34, T('tpl.oneway', n=nOne), s.a('bad' if nOne else 'dim'))
             y += 1
-            s.put(y, rx, 'loading replaces the current queue' if s.pend else 'loading fills the queue, GO applies it', s.a('dim'), rw)
+            s.put(y, rx, T('tpl.replaces' if s.pend else 'tpl.fills'), s.a('dim'), rw)
             y += 2
             room = iy + ih - 3 - y
             items = sorted(q.items(), key=lambda tw: (s.cats.index(tw[0].cat), tw[0].name))
             cols = max(1, rw // 30)
             for n, (t, wnt) in enumerate(items[:room * cols]):
                 c, r = divmod(n, room)
-                s.put(y + r, rx + c * 30, (('+ ' if wnt else '- ') + t.name)[:29], s.a('on' if wnt else 'bad'))
+                s.put(y + r, rx + c * 30, (('+ ' if wnt else '- ') + t.label)[:29], s.a('on' if wnt else 'bad'))
             if len(items) > room * cols:
-                s.put(iy + ih - 3, rx, f'... and {len(items) - room * cols} more', s.a('dim'))
+                s.put(iy + ih - 3, rx, T('more', n=len(items) - room * cols), s.a('dim'))
             if msg:
                 s.put(iy + ih - 3, rx + rw // 2, msg[:rw // 2], s.a('pend'))
-            labs = ['[ Load ]', '[ Save current ]', '[ Delete ]', '[ Close ]']
+            labs = T('tpl.btns')
             bx = ix + (iw - sum(len(l) + 2 for l in labs) + 2) // 2
             for i, l in enumerate(labs):
                 dis = i == 2 and 'file' not in tp
@@ -1077,56 +1077,41 @@ class UI:
                 return
             if act == 'load':
                 s.pend = dict(q)
-                s.say('P-chan', f"template '{tp['name']}': {len(q)} change(s) queued" + (' - press GO when ready' if q else ', nothing to do (^_^)'), 'on')
+                s.say('P-chan', T('say.tplLoaded' if q else 'say.tplEmpty', name=tp['name'], n=len(q)), 'on')
                 return
             if act == 'save':
                 want = [tid(t) for t in s.tws if not t.action and ((t.state is True and s.pend.get(t) is not False) or s.pend.get(t) is True)]
-                name = s.prompt('save template', f'{len(want)} tweak(s) will be in it. name:')
+                name = s.prompt(T('tpl.saveTitle'), T('tpl.saveLabel', n=len(want)))
                 if name:
                     save(name, want)
-                    msg = f'saved "{name}"'
-                    s.say('P-chan', f"template '{name}' saved ({len(want)} tweaks)", 'on')
-            if act == 'del' and 'file' in tp and s.ask([f"delete template '{tp['name']}'?"], 'delete'):
+                    msg = T('tpl.saved', name=name)
+                    s.say('P-chan', T('say.tplSaved', name=name, n=len(want)), 'on')
+            if act == 'del' and 'file' in tp and s.ask([T('tpl.delAsk', name=tp['name'])], T('tpl.delTitle')):
                 try:
                     os.remove(tp['file'])
-                    msg = 'deleted'
+                    msg = T('tpl.deleted')
                 except OSError as e:
-                    msg = f'delete failed: {e}'
+                    msg = T('tpl.delFailed', e=e)
 
     def help(s):
-        s.wait(['Tab                      categories <-> tweaks', 'Up/Down, PgUp/PgDn       move',
-                'Space                    queue toggle (+ on / - off)', 'Enter                    details',
-                'A / Ctrl+A               select all in category (again: unselect)',
-                'G / Ctrl+Enter / [GO!]   apply queue', 'U  clear queue          T  templates',
-                'C  recommended in category', 'P  recommended everywhere', 'R  rescan system',
-                'I  credits               Q  quit', '',
-                'mouse: click selects, click [ ] or double-click toggles,',
-                '       right-click details, wheel scrolls (pienChat too), "pien" opens the menu', '',
-                '[x] applied  [ ] not applied  [~] not on system  [?] unknown  [>] action',
-                'tags:  R reboot   ! one-way   * recommended'], 'help.txt')
+        s.wait(T('help'), T('help.title'))
 
     def details(s, t):
         H, W = s.scr.getmaxyx()
-        s.wait(textwrap.wrap(t.desc, min(70, W - 10)) + ['', f'category: {t.cat}'], t.name)
+        s.wait(textwrap.wrap(t.desc, min(70, W - 10)) + ['', T('details.cat', cat=catName(t.cat))], t.label)
 
     def credits(s):
-        mail = 'shigotomail.png@gmail.com'
-        paras = [f'Pienificator v{VERSION}', '',
-                 'made by [Yuki](https://github.com/pchan-dc) / [moe](https://github.com/moe-takasaki)', '',
-                 'Thanks to these artists for the in-app art:']
-        for c in (m.credit for m in (s.mascot, s.work) if m.credit):
-            url = next((l for l in c[1:] if LINK.fullmatch(l)), None)
-            paras.append(f' - [{c[0]}]({url})' + '  '.join([''] + [l for l in c[1:] if l != url]) if url else ' - ' + '  '.join(c))
-        if paras[-1].endswith(':'):
-            paras.append(' - none yet, all art here is built-in')
-        paras += ['', 'Huge thanks to WSS playground and everyone who made NSO - the game, its characters and art belong to them.',
-                  'For everyone who loves that aesthetic as much as I do:',
-                  'PLEASE HELP WSS MAKE MONEY FROM GAME NOT FROM WEIRDLY-MADE ANIME. '
-                  '[BUY DAMN NSO GAME](https://store.steampowered.com/search/?term=NEEDY+STREAMER+OVERLOAD)', '',
-                  'Thanks microslop coprorawtion for microslop icons (and a reason for this software to exist).', '',
-                  f'Ideas, fixes or anything else - feel free to [mail me]({mail}) or use GitHub Issues / PRs.', '',
-                  f'If you are an artist whose work is used in this software, [contact me to request removal]({mail}): '
-                  'it will be removed from the cloud ASAP, and from computers where it was downloaded with the next app auto-update.']
+        paras = []
+        for p in T('credits', version=VERSION):
+            if p != '{artists}':
+                paras.append(p)
+                continue
+            n = len(paras)
+            for c in (m.credit for m in (s.mascot, s.work) if m.credit):
+                url = next((l for l in c[1:] if LINK.fullmatch(l)), None)
+                paras.append(f' - [{c[0]}]({url})' + '  '.join([''] + [l for l in c[1:] if l != url]) if url else ' - ' + '  '.join(c))
+            if len(paras) == n:
+                paras.append(T('credits.noArt'))
         rich = []
         for p in paras:
             disp, spans, pos = '', [], 0
@@ -1146,7 +1131,7 @@ class UI:
         s.scr.timeout(3000)
         try:
             while True:
-                rect, (iy, ix, ih, iw) = s.bigBox('credits.txt', 'wheel/arrows scroll  click links  Esc close', 124)
+                rect, (iy, ix, ih, iw) = s.bigBox(T('credits.title'), T('credits.foot'), 124)
                 aw = (iw - 3) * 2 // 5 if mode != 'off' and iw >= 70 else 0
                 if aw:
                     for r in range(ih):
@@ -1185,7 +1170,7 @@ class UI:
                         conWrite(s.cart.render(mode, iy + 1, ix + 1, aw - 1, ih - 2))
                     except Exception as e:
                         mode = 'off'
-                        s.say('P-chan', f'credits art broke: {e} (;_;)', 'bad')
+                        s.say('P-chan', T('say.artBroke', e=e), 'bad')
                 k = s.key()
                 if k == curses.KEY_MOUSE:
                     ev = s.mouseEv()
@@ -1217,13 +1202,13 @@ class UI:
         cfg = loadCfg()
         if DRY or MODE != 'persistent' or cfg.get('wizard'):
             return
-        want = [t for t in s.tws if t.cat == 'Pienify!' and t.state is False and s.ask([f'Add {t.name}?', t.desc], 'hi Ame (^_^)')]
+        want = [t for t in s.tws if t.cat == 'Pienify!' and t.state is False and s.ask([T('wiz.add', name=t.label), t.desc], T('wiz.title'))]
         for t in want:
             try:
                 doApply(t, True)
-                s.say('P-chan', f'ok: {t.name}', 'on')
+                s.say('P-chan', T('say.ok', name=t.label), 'on')
             except Exception as e:
-                s.say('P-chan', f'FAIL: {t.name}: {e}', 'bad')
+                s.say('P-chan', T('say.fail', name=t.label, e=e), 'bad')
         for t in s.tws:
             if t.cat == 'Pienify!':
                 t.refresh()
@@ -1236,8 +1221,7 @@ class UI:
         sel = 0
         s.scr.timeout(500)
         while True:
-            s.dialog(['Ame, this window is too small for me (;_;)', 'maximize it, I look much better big.'],
-                     'pien.exe', ('Maximize it', 'Continue anyway'), sel)
+            s.dialog(T('max'), T('max.title'), tuple(T('max.btns')), sel)
             k = s.key()
             pick = None
             if k is None:
@@ -1271,7 +1255,7 @@ class UI:
         s.warmWork()
         s.wizard()
         if not ADMIN and not DRY:
-            s.wait(['I am running without admin rights.', 'Looking is fine, changing things is not.'], 'read-only')
+            s.wait(T('ro'), T('ro.title'))
         while True:
             s.dlgClr = None
             if icons.VERSION[0] != s.iconVer:
@@ -1290,7 +1274,7 @@ class UI:
                 r = s.mouse()
                 if r == 'go':
                     s.apply()
-                elif r == 'quit' and (not s.pend or s.ask([f'{len(s.pend)} change(s) not applied.', 'you are just going to leave me like this?? (;_;)'], 'quit?')):
+                elif r == 'quit' and (not s.pend or s.ask(T('quit', n=len(s.pend)), T('quit.title'))):
                     return
                 continue
             its = s.items()
@@ -1351,5 +1335,5 @@ class UI:
             elif k in ('i', 'I', 'ш', 'Ш'):
                 s.credits()
             elif k in ('q', 'Q', 'й', 'Й', '\x1b'):
-                if not s.pend or s.ask([f'{len(s.pend)} change(s) not applied.', 'you are just going to leave me like this?? (;_;)'], 'quit?'):
+                if not s.pend or s.ask(T('quit', n=len(s.pend)), T('quit.title')):
                     return
