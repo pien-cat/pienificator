@@ -17,6 +17,24 @@ EN = load('en')
 CUR = EN if CODE == 'en' else load(CODE)
 
 
+def chosen():
+    return bool(os.environ.get('PIEN_LANG') or loadCfg().get('lang'))
+
+
+def available():
+    codes = sorted(f[:-5] for f in os.listdir(DIR) if f.endswith('.json')) if os.path.isdir(DIR) else []
+    out = []
+    for c in sorted(codes, key=lambda c: (c != 'en', c)):
+        m = (EN if c == 'en' else load(c)).get('meta', {})
+        out.append((c, m.get('name', c), m.get('pick', '')))
+    return out
+
+
+def use(code):
+    global CODE, CUR
+    CODE, CUR = code, EN if code == 'en' else load(code)
+
+
 def get(sec, key):
     for d in (CUR, EN):
         v = d.get(sec, {}).get(key)
