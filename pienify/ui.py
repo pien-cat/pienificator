@@ -72,6 +72,7 @@ class UI:
         applyPalette()
         s.burst = 4
         s.dlgClr = s.dimRect = None
+        s.tmoV = 3000
         s.hit, s.dhit, s.lastClick = [], [], (0, None)
         try:
             curses.mousemask(curses.ALL_MOUSE_EVENTS)
@@ -166,7 +167,7 @@ class UI:
                                     lambda: s.selectAll(s.cats), lambda: (s.pend.clear(), s.say('P-chan', T('say.queueCleared'))),
                                     s.rescan, s.pickLang, s.help, s.credits, None]))
         sel = 0
-        s.scr.timeout(3000)
+        s.tmo(3000)
         while True:
             H, W = s.scr.getmaxyx()
             h = len(acts) + 4
@@ -470,7 +471,7 @@ class UI:
 
     def chatView(s):
         off = 0
-        s.scr.timeout(3000)
+        s.tmo(3000)
         while True:
             rect, (iy, ix, ih, iw) = s.bigBox(T('chat.title'), T('chat.foot'))
             off, total = s.renderChat(iy, ix, ih, iw, off)
@@ -502,7 +503,7 @@ class UI:
 
     def queueView(s):
         sel = top = 0
-        s.scr.timeout(3000)
+        s.tmo(3000)
         while True:
             items = sorted(s.pend.items(), key=lambda tw: (s.cats.index(tw[0].cat), tw[0].name))
             if not items:
@@ -674,11 +675,13 @@ class UI:
         if s.mrect:
             y, x, w, h = s.mrect
             if not s.hits(avoid, y, x, h, w):
-                try:
-                    out.append(s.mascot.render(mascotMode(s.mmode), y, x, w, h, dim))
-                except Exception as e:
+                data = s.mascot.later(mascotMode(s.mmode), y, x, w, h, dim)
+                if data:
+                    out.append(data)
+                elif data == '' and s.mascot.err:
                     s.mrect = None
-                    s.say('P-chan', T('say.mascotBroke', e=e), 'bad')
+                    s.say('P-chan', T('say.mascotBroke', e=s.mascot.err), 'bad')
+                    s.mascot.err = ''
         if out:
             conWrite(''.join(out))
 
@@ -717,7 +720,15 @@ class UI:
         s.flip()
         s.burst = 4
 
+    def tmo(s, ms):
+        s.tmoV = ms
+        s.scr.timeout(ms)
+
+    def pending(s):
+        return bool(s.mascot.busy or s.work.busy or icons.BUSY[0])
+
     def key(s):
+        s.scr.timeout(min(250, s.tmoV) if s.pending() else s.tmoV)
         try:
             k = s.scr.get_wch()
         except curses.error:
@@ -738,7 +749,7 @@ class UI:
 
     def ask(s, lines, title):
         sel = 0
-        s.scr.timeout(3000)
+        s.tmo(3000)
         while True:
             s.dialog(lines, title, (T('btn.yes'), T('btn.no')), sel)
             k = s.key()
@@ -764,7 +775,7 @@ class UI:
             s.say('P-chan', T('say.cannotOpen', href=href, e=e), 'bad')
 
     def wait(s, lines, title):
-        s.scr.timeout(3000)
+        s.tmo(3000)
         while True:
             s.dialog(lines, title)
             k = s.key()
@@ -834,7 +845,7 @@ class UI:
 
     def confirmApply(s, lst):
         sel = 0
-        s.scr.timeout(3000)
+        s.tmo(3000)
         ents = [(('+ ' if w else '- ') + t.label, 'on' if w else 'bad') for t, w in lst]
         nOn = sum(1 for _, w in lst if w)
         nRb = sum(1 for t, _ in lst if t.reboot or t.cat in ('Services', 'Security', 'Disk', 'Components'))
@@ -899,7 +910,7 @@ class UI:
         if mode == 'off':
             return
         art = s.workGeom(*s.scr.getmaxyx())[5]
-        threading.Thread(target=lambda: s.work.render(mode, *art), daemon=True).start()
+        s.work.later(mode, *art)
 
     def workDialog(s, t, i, n, ok, bad, log):
         s.draw(paint=False, flush=False)
@@ -977,7 +988,7 @@ class UI:
             s.say('P-chan', T('say.selectedOpt' if opt else 'say.selected', n=len(ts), opt=opt), 'pend' if opt else 'text')
 
     def prompt(s, title, label, value=''):
-        s.scr.timeout(3000)
+        s.tmo(3000)
         while True:
             s.dialog([label, '', '> ' + value + '_'], title, (T('btn.ok'), T('btn.cancel')))
             k = s.key()
@@ -998,7 +1009,7 @@ class UI:
 
     def templates(s):
         sel, msg = 0, ''
-        s.scr.timeout(3000)
+        s.tmo(3000)
         while True:
             tpls = builtins(s.tws) + userList()
             sel = max(0, min(sel, len(tpls) - 1))
@@ -1133,7 +1144,7 @@ class UI:
             s.cart.whole, s.cart.cell = True, s.mascot.cell
         mode = mascotMode(s.mmode) if s.cart.found else 'off'
         off = 0
-        s.scr.timeout(3000)
+        s.tmo(3000)
         try:
             while True:
                 rect, (iy, ix, ih, iw) = s.bigBox(T('credits.title'), T('credits.foot'), 124)
@@ -1255,7 +1266,7 @@ class UI:
         sel = next((i for i, l in enumerate(langs) if l[0] == lang.CODE), 0)
         mode = mascotMode(s.mmode)
         fw, fh = 8, 2
-        s.scr.timeout(3000)
+        s.tmo(3000)
         pick = None
         try:
             while pick is None:
@@ -1312,7 +1323,7 @@ class UI:
         if winState() in (None, 'max', 'full'):
             return
         sel = 0
-        s.scr.timeout(500)
+        s.tmo(500)
         while True:
             s.dialog(T('max'), T('max.title'), tuple(T('max.btns')), sel)
             k = s.key()
@@ -1334,7 +1345,7 @@ class UI:
                 pick = 1
             if pick == 0:
                 maximize()
-                s.scr.timeout(100)
+                s.tmo(100)
                 for _ in range(15):
                     if s.key() == curses.KEY_RESIZE:
                         break
@@ -1343,6 +1354,10 @@ class UI:
                 return
 
     def loop(s):
+        s.draw(paint=False, flush=False)
+        if s.mrect:
+            for dim in (True, False):
+                s.mascot.later(mascotMode(s.mmode), *s.mrect, dim)
         s.askMaximize()
         if not lang.chosen():
             s.pickLang()
@@ -1358,7 +1373,7 @@ class UI:
                 s.realCache = {k: v for k, v in s.realCache.items() if v}
                 s.iconCache = {k: v for k, v in s.iconCache.items() if k[0] != 'big'}
             s.draw()
-            s.scr.timeout(250 if s.burst or icons.BUSY[0] else 3000)
+            s.tmo(250 if s.burst or s.pending() else 3000)
             k = s.key()
             if k is None:
                 s.burst = max(0, s.burst - 1)
