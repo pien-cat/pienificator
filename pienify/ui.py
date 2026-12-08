@@ -1102,7 +1102,7 @@ class UI:
 
     def credits(s):
         paras = []
-        for p in T('credits', version=VERSION):
+        for p in T('credits', version=VERSION, artists='{artists}'):
             if p != '{artists}':
                 paras.append(p)
                 continue
