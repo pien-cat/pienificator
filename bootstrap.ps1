@@ -27,10 +27,18 @@ $rtTag = "python-$pyVer+windows-curses-$wcVer"
 $appItems = 'pien.cmd', 'bootstrap.ps1', 'pien.py', 'VERSION', 'pienify', 'assets', 'translations', 'catalog'
 
 $me = [Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()
+$wtWin = @('-w', 'new')
+try {
+    $cf = Join-Path $homeDir 'config.json'
+    if (Test-Path $cf) {
+        $c = Get-Content $cf -Raw | ConvertFrom-Json
+        if ($c.maximized -or (($null -eq $c.maximized) -and $c.fullscreen)) { $wtWin += '-M' }
+    }
+} catch {}
 if ($dryRun -and -not $fresh -and -not $env:WT_SESSION) {
     $wt = Get-Command wt.exe -ErrorAction SilentlyContinue
     if ($wt) {
-        $a = @('-w', 'new', '--title', '"Pienify! (dry run)"', 'powershell.exe', '-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', "`"$PSCommandPath`"", '-homeDir', "`"$homeDir`"", '-dryRun', '-fresh', '-updateUrl', "`"$updateUrl`"")
+        $a = $wtWin + @('--title', '"Pienify! (dry run)"', 'powershell.exe', '-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', "`"$PSCommandPath`"", '-homeDir', "`"$homeDir`"", '-dryRun', '-fresh', '-updateUrl', "`"$updateUrl`"")
         if ($noUpdate) { $a += '-noUpdate' }
         if ($noTheme) { $a += '-noTheme' }
         if ($temp) { $a += '-temp' }
@@ -50,7 +58,7 @@ if (-not $dryRun -and -not $noElevate -and -not $me.IsInRole([Security.Principal
     $wt = Get-Command wt.exe -ErrorAction SilentlyContinue
     if ($wt) {
         try {
-            Start-Process $wt.Source -Verb RunAs -ArgumentList (@('-w', 'new', '--title', 'Pienify!', 'powershell.exe') + $a) -ErrorAction Stop
+            Start-Process $wt.Source -Verb RunAs -ArgumentList ($wtWin + @('--title', 'Pienify!', 'powershell.exe') + $a) -ErrorAction Stop
             exit
         } catch {}
     }
