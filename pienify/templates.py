@@ -4,10 +4,6 @@ from .journal import load as journalLoad
 from .lang import T, tpl
 
 TDIR = os.path.join(HOME, 'templates')
-VENDOR = ('Intel Arc Software', 'Realtek Audio Control', 'Synaptics Utilities', 'Dolby Access')
-KEEPAPPS = ('Media Player', 'Sound Recorder', 'Clock', 'Sticky Notes', 'Windows Hello Face')
-PRIVACY = ('Telemetry', 'Copilot & AI', 'Ads & nags', 'Search', 'Edge')
-SHELL = ('Shell 10-style', 'Ads & nags', 'Search')
 
 
 def tid(t):
@@ -18,10 +14,10 @@ def builtins(tws):
     rec = [t for t in tws if not t.action and t.rec]
     out = [
         ('Recommended', 'on', [tid(t) for t in rec]),
-        ('Privacy', 'on', [tid(t) for t in rec if t.cat in PRIVACY]),
-        ('Clean shell', 'on', [tid(t) for t in rec if t.cat in SHELL]),
-        ('Gamer-safe', 'on', [tid(t) for t in rec if 'Xbox' not in t.name and t.cat != 'Updates']),
-        ('Offline box', 'on', [tid(t) for t in tws if not t.action and t.name not in VENDOR + KEEPAPPS]),
+        ('Privacy', 'on', [tid(t) for t in rec if 'privacy' in t.tags]),
+        ('Clean shell', 'on', [tid(t) for t in rec if 'shell' in t.tags]),
+        ('Gamer-safe', 'on', [tid(t) for t in rec if not t.tags & {'xbox', 'updates'}]),
+        ('Offline box', 'on', [tid(t) for t in tws if not t.action and not t.tags & {'vendor', 'keep'}]),
         ('Undo Pienify', 'off', [k for k in journalLoad() if k in {tid(t) for t in tws}]),
     ]
     return [{'name': tpl(n).get('name', n), 'desc': tpl(n).get('desc', ''), k: v} for n, k, v in out]
