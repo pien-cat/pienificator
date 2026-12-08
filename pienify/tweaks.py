@@ -1,4 +1,4 @@
-import ctypes, json, os, re, shutil, time, winreg
+import ctypes, json, os, re, shutil, time, urllib.request, winreg
 from . import journal
 from .config import APPDIR, DRY, HOME, KEEP, LNK, MODE
 from .lang import T, tw
@@ -299,6 +299,44 @@ def wslLinksMove(hide):
                 shutil.move(f, to)
 
 
+RUNKEY = r'Software\Microsoft\Windows\CurrentVersion\Run'
+
+
+def agentTw(cat, name, file, url, **kw):
+    stem = os.path.splitext(file)[0]
+    home = os.path.join(os.environ.get('LOCALAPPDATA', ''), stem)
+    exe = os.path.join(home, file)
+
+    def on():
+        os.makedirs(home, exist_ok=True)
+        local = os.path.join(HOME, file)
+        if os.path.isfile(local):
+            shutil.copyfile(local, exe)
+        else:
+            try:
+                with urllib.request.urlopen(urllib.request.Request(url, headers={'User-Agent': 'Pienify'}), timeout=60) as r:
+                    data = r.read()
+                if data[:2] != b'MZ':
+                    raise ValueError('not a Windows executable')
+            except (OSError, ValueError) as e:
+                raise RuntimeError(T('err.agentDl', e=e)) from e
+            with open(exe, 'wb') as f:
+                f.write(data)
+        regSet(HKCU, RUNKEY, stem, SZ, f'"{exe}"')
+        run(['explorer.exe', exe])
+
+    def off():
+        run(['taskkill.exe', '/f', '/im', file])
+        regDel(HKCU, RUNKEY, stem)
+        shutil.rmtree(home, ignore_errors=True)
+
+    t = Tw(cat, name, lambda: os.path.isfile(exe) and regGet(HKCU, RUNKEY, stem) is not None, on, off, **kw)
+    t.exe = exe
+    t.suffix = ('agent.desc', {})
+    t.tr()
+    return t
+
+
 def actionTw(cat, name, fn, **kw):
     return Tw(cat, name, None, fn, None, action=True, **kw)
 
@@ -473,6 +511,8 @@ def fromEntry(cat, e):
         return featTw(cat, e['feature'], n, **kw)
     if ty == 'wsl-distro':
         return distroTw(cat, e['distro'], n, **kw)
+    if ty == 'agent':
+        return agentTw(cat, n, e['file'], e['url'], **kw)
     if ty == 'winget':
         return wingetTw(cat, e['id'], e['match'], n, **kw)
     if ty == 'code':
@@ -497,7 +537,8 @@ def build():
             t.tags = set(c.get('tags', [])) | set(e.get('tags', []))
             t.section, t.group, t.requires, t.icon = c.get('section', 'cleaning'), e.get('group'), e.get('requires'), e.get('icon')
             exe = e.get('exe') or c.get('exe')
-            t.exe = os.path.expandvars(exe) if exe else None
+            if exe:
+                t.exe = os.path.expandvars(exe)
             out.append(t)
     return out
 
