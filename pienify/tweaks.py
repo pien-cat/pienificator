@@ -30,11 +30,15 @@ NA = 'na'
 class Tw:
     def __init__(s, cat, name, check, on, off=None, rec=True, risk=0, reboot=False, action=False, snap=None, restore=None):
         s.cat, s.name, s.check, s.on, s.off = cat, name, check, on, off
-        tr = tw(f'{cat}/{name}')
-        s.label, s.desc = tr.get('name', name), tr.get('desc', '').replace('{appdir}', APPDIR)
         s.rec, s.risk, s.reboot, s.action = rec, risk, reboot, action
         s.snap, s.restore = snap, restore
-        s.state = s.pkg = s.exe = None
+        s.state = s.pkg = s.exe = s.suffix = None
+        s.tr()
+
+    def tr(s):
+        d = tw(f'{s.cat}/{s.name}')
+        s.label = d.get('name', s.name)
+        s.desc = ' '.join(x for x in (d.get('desc', '').replace('{appdir}', APPDIR), T(s.suffix[0], **s.suffix[1]) if s.suffix else '') if x)
 
     def refresh(s):
         if s.action:
@@ -155,7 +159,8 @@ def appxTw(pkg, name, **kw):
     t = Tw('Apps', name, check, on, lambda: storeInstall(pfnGuess(pkg)),
            snap=lambda: {'pfns': pfnGuess(pkg)}, restore=lambda data: storeInstall(data.get('pfns') or pfnGuess(pkg)), **kw)
     t.pkg = pkg
-    t.desc = ' '.join(x for x in (t.desc, T('appx.desc', pkg=pkg)) if x)
+    t.suffix = ('appx.desc', {'pkg': pkg})
+    t.tr()
     return t
 
 
@@ -181,7 +186,8 @@ def capTw(cap, name, **kw):
         return psOk(f"Get-WindowsCapability -Online | Where-Object {{ $_.State -eq 'Installed' -and $_.Name -like {q(cap + '*')} }} | Remove-WindowsCapability -Online | Out-Null", 1800)
 
     t = Tw('Components', name, check, on, lambda: capAdd(cap), **kw)
-    t.desc = ' '.join(x for x in (t.desc, T('cap.desc')) if x)
+    t.suffix = ('cap.desc', {})
+    t.tr()
     return t
 
 
