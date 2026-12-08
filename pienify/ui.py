@@ -1426,6 +1426,9 @@ class UI:
         if not ADMIN and not DRY:
             s.wait(T('ro'), T('ro.title'))
         while True:
+            if s.dlgClr:
+                s.scr.clearok(True)
+                s.burst = 4
             s.dlgClr = None
             if icons.VERSION[0] != s.iconVer:
                 s.iconVer = icons.VERSION[0]
