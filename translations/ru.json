@@ -581,6 +581,141 @@
   "Updates/Clean update download cache": {
    "name": "Очистить кэш загрузок обновлений",
    "desc": "Удаляет SoftwareDistribution\\Download. Подготовленные обновления пропадут."
+  },
+  "Services/Xbox services": {
+   "name": "Службы Xbox",
+   "desc": "Вход в Xbox Live, облачные сохранения, сеть, аксессуары."
+  },
+  "Services/Downloaded Maps Manager": {
+   "name": "Диспетчер скачанных карт",
+   "desc": "Офлайн-карты."
+  },
+  "Services/Retail Demo": {
+   "name": "Демо для магазинов",
+   "desc": "Режим витрины в магазине."
+  },
+  "Services/Wallet": {
+   "name": "Wallet",
+   "desc": "Клиенты кошелька."
+  },
+  "Services/Phone service": {
+   "name": "Телефонная служба",
+   "desc": "Состояние телефонии."
+  },
+  "Services/Fax": {
+   "name": "Факс",
+   "desc": "На дворе 2026."
+  },
+  "Services/Error Reporting service": {
+   "name": "Служба отчётов об ошибках",
+   "desc": "Сбор отчётов о сбоях."
+  },
+  "Services/Insider service": {
+   "name": "Служба Insider",
+   "desc": "Программа предварительной оценки Windows."
+  },
+  "Services/Search indexer": {
+   "name": "Индексатор поиска",
+   "desc": "Поиск по файлам станет медленнее, зато диск перестанет шуршать."
+  },
+  "Services/SysMain (Superfetch)": {
+   "name": "SysMain (Superfetch)",
+   "desc": "На NVMe почти бесполезен."
+  },
+  "Services/No background UWP apps": {
+   "name": "Без фоновых UWP-приложений",
+   "desc": "Принудительно запрещает фон приложениям из Store. Ломает фоновую синхронизацию и уведомления MSIX-приложений."
+  },
+  "Security/Print Spooler off": {
+   "name": "Выключить диспетчер печати",
+   "desc": "Нет принтера - нет PrintNightmare."
+  },
+  "Security/SMB server off": {
+   "name": "Выключить SMB-сервер",
+   "desc": "Никаких общих папок С ЭТОГО ПК. Доступ к чужим шарам работает."
+  },
+  "Security/NetBIOS over TCP/IP off": {
+   "name": "Выключить NetBIOS через TCP/IP",
+   "desc": "Все текущие адаптеры. Новые адаптеры снова получат значение по умолчанию."
+  },
+  "Security/SMB1 off": {
+   "name": "Выключить SMB1",
+   "desc": "Протокол, который так любил WannaCry."
+  },
+  "Security/Remote Desktop off": {
+   "name": "Выключить удалённый рабочий стол",
+   "desc": "Запретить входящий RDP."
+  },
+  "Security/Remote Assistance off": {
+   "name": "Выключить удалённого помощника",
+   "desc": "Никакой непрошеной помощи."
+  },
+  "Security/WinRM off": {
+   "name": "Выключить WinRM",
+   "desc": "Удалённое управление."
+  },
+  "Security/Public network: block all inbound": {
+   "name": "Общественная сеть: блок всего входящего",
+   "desc": "Игнорирует разрешающие правила в общественных сетях (кафе, отели). Частные и доменные не трогает."
+  },
+  "Disk/Hibernation off": {
+   "name": "Выключить гибернацию",
+   "desc": "Удаляет hiberfil.sys (примерно размером с твою ОЗУ)."
+  },
+  "Disk/Fast startup off": {
+   "name": "Выключить быстрый запуск",
+   "desc": "Настоящее выключение. Обязательно для дуалбута."
+  },
+  "Disk/Reserved storage off": {
+   "name": "Выключить зарезервированное хранилище",
+   "desc": "Освобождает ~7 ГБ, придержанных под обновления."
+  },
+  "Disk/WinSxS cleanup + ResetBase": {
+   "name": "Очистка WinSxS + ResetBase",
+   "desc": "Несколько ГБ обратно. Установленные обновления станут неудаляемыми. Займёт несколько минут."
+  },
+  "Components/Steps Recorder": {
+   "name": "Средство записи действий"
+  },
+  "Components/Math Recognizer": {
+   "name": "Распознаватель формул"
+  },
+  "Components/PowerShell ISE": {
+   "name": "PowerShell ISE"
+  },
+  "Components/Internet Explorer mode": {
+   "name": "Режим Internet Explorer"
+  },
+  "Components/Fax and Scan": {
+   "name": "Факсы и сканирование"
+  },
+  "Components/Legacy Windows Media Player": {
+   "name": "Старый Windows Media Player"
+  },
+  "Components/WordPad": {
+   "name": "WordPad"
+  },
+  "Components/Quick Assist (legacy)": {
+   "name": "Быстрая помощь (старая)"
+  },
+  "Components/Windows Hello Face": {
+   "name": "Windows Hello: распознавание лица"
+  },
+  "Misc/Remove OneDrive": {
+   "name": "Удалить OneDrive",
+   "desc": "Удаляет клиент OneDrive. Откат ставит его заново через winget (нужен интернет)."
+  },
+  "Misc/Hardware clock in UTC": {
+   "name": "Аппаратные часы в UTC",
+   "desc": "RealTimeIsUniversal=1, чтобы Linux и Windows сошлись во времени."
+  },
+  "Pienify!/\"pien\" command": {
+   "name": "Команда \"pien\"",
+   "desc": "Добавляет {appdir} в PATH, чтобы \"pien\" работал из любого терминала."
+  },
+  "Pienify!/Start menu shortcut": {
+   "name": "Ярлык в Пуске",
+   "desc": "Pienify! в Пуске."
   }
  }
 }
