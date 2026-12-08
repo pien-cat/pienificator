@@ -210,7 +210,8 @@
   "max.title": "pien.exe",
   "max.btns": [
    "Maximize it",
-   "Continue anyway"
+   "Continue anyway",
+   "Always maximized"
   ],
   "ro": [
    "I am running without admin rights.",
@@ -240,7 +241,21 @@
   "say.requires": "{name} first: install it (and reboot if it asks)",
   "wsl.distro.desc": "Installs it into WSL without a setup window, the first launch asks for a Linux user. Undo runs wsl --unregister: the distro and ALL its files are deleted.",
   "agent.desc": "Runs at logon from %LOCALAPPDATA%\\pien-usb. Undo stops it, removes autostart and its files.",
-  "err.agentDl": "cannot get the agent: {e}. Put pien-usb.exe into the Pienify! folder and try again"
+  "err.agentDl": "cannot get the agent: {e}. Put pien-usb.exe into the Pienify! folder and try again",
+  "welcome.title": "welcome.exe",
+  "welcome.foot": "Left/Right language  F maximized  Enter start",
+  "welcome": [
+   "Hi Ame~ I am P-chan, and this is Pienify!",
+   "",
+   "I make Windows less needy: telemetry, ads, Copilot and junk apps go away, and almost everything I change can be undone.",
+   "Pick tweaks with Space, then press GO. Nothing is touched until you confirm.",
+   "Addons can install PowerShell 7, WSL with distros, PowerToys and more.",
+   "Press ? or the help button any time to see this guide again."
+  ],
+  "welcome.lang": "language:",
+  "welcome.full": "always start maximized",
+  "welcome.go": "[ let's go! ]",
+  "guide.head": "how to drive Pienify"
  },
  "boot": {
   "title": "Pienify! ~ pien (;_;)",
