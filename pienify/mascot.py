@@ -1,6 +1,6 @@
 import os, re, tempfile, zlib
 from .config import HOME, MODE
-from .images import blocks, builtinCat, cover, fit, keyBg, pngLoad, sixel, toPng
+from .images import blocks, builtinCat, cover, fit, keyBg, pngLoad, shade, sixel, toPng
 
 
 class Mascot:
@@ -54,8 +54,8 @@ class Mascot:
             toPng(p, out)
         return out
 
-    def render(s, mode, y, x, wc, hc):
-        key = (mode, y, x, wc, hc, s.noBg)
+    def render(s, mode, y, x, wc, hc, dim=False):
+        key = (mode, y, x, wc, hc, s.noBg, dim)
         if key not in s.cache:
             cw, chh = s.cell if mode == 'sixel' else (1, 2)
             tw, th = wc * cw, hc * chh
@@ -70,5 +70,7 @@ class Mascot:
                 ox = x + max(0, (wc - (img[0] + cw - 1) // cw) // 2)
             else:
                 img, ox = cover(src, tw, th), x
+            if dim:
+                img = shade(img)
             s.cache[key] = (f'\x1b[{y + 1};{ox + 1}H' + sixel(img)) if mode == 'sixel' else blocks(img, y + 1, ox + 1)
         return s.cache[key]

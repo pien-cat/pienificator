@@ -109,6 +109,11 @@ ICONS = {
 }
 
 
+def shade(img, k=0.25, bg=(26, 16, 37)):
+    w, h, px = img
+    return w, h, [(int(bg[0] + (r - bg[0]) * k), int(bg[1] + (g - bg[1]) * k), int(bg[2] + (b - bg[2]) * k), a) for r, g, b, a in px]
+
+
 def onBg(img, W, H, bg=(26, 16, 37)):
     w, h, px = img
     out = [bg + (255,)] * (W * H)
