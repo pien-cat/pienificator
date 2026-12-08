@@ -1,6 +1,6 @@
 import ctypes, json, os, re, shutil, time, winreg
 from . import journal
-from .config import APPDIR, DRY, KEEP, LNK, MODE
+from .config import APPDIR, DRY, HOME, KEEP, LNK, MODE
 from .lang import T, tw
 from .journal import pfnGuess, regRestore, regSnap, storeInstall
 from .sysutil import DW, HKCU, HKLM, P, SZ, psOk, q, regDel, regDelTree, regGet, regKeyExists, regKeys, regSet, run, runOk
@@ -246,6 +246,59 @@ def wingetTw(cat, wid, match, name, **kw):
     return t
 
 
+os.environ.setdefault('WSL_UTF8', '1')
+
+
+STARTMENU = [os.path.join(os.environ.get('ProgramData', r'C:\ProgramData'), r'Microsoft\Windows\Start Menu\Programs'),
+             os.path.join(os.environ.get('APPDATA', ''), r'Microsoft\Windows\Start Menu\Programs')]
+
+
+LNKBAK = os.path.join(HOME, 'backup', 'startmenu')
+
+
+def runRc(cmd, timeout=1800, ok=(0, 3010)):
+    rc, o, e = run(cmd, timeout)
+    if rc not in ok:
+        raise RuntimeError(((e or o).replace('\x00', '').strip().splitlines() or [f'exit {rc}'])[-1][:160])
+
+
+def wslState():
+    if not P.get('wsl') and 'MicrosoftCorporationII.WindowsSubsystemForLinux' not in (P.get('appx') or []):
+        return False
+    return True if (P.get('feats') or {}).get('VirtualMachinePlatform') in (None, 'Enabled') else None
+
+
+def distroTw(cat, distro, name, **kw):
+    def check():
+        d = P.get('wslDistros')
+        return d is not None and distro.lower() in (x.lower() for x in d)
+
+    t = Tw(cat, name, check, lambda: runRc(['wsl.exe', '--install', '-d', distro, '--no-launch', '--web-download']),
+           lambda: runRc(['wsl.exe', '--unregister', distro]), **kw)
+    t.suffix = ('wsl.distro.desc', {})
+    t.tr()
+    return t
+
+
+def wslLinks():
+    return [os.path.join(r, f) for b in STARTMENU for r, _, fs in os.walk(b) for f in fs if f.lower().startswith('wsl settings') and f.lower().endswith('.lnk')]
+
+
+def wslLinksHidden():
+    return [os.path.join(r, f) for r, _, fs in os.walk(LNKBAK) for f in fs if f.lower().endswith('.lnk')]
+
+
+def wslLinksMove(hide):
+    for i, b in enumerate(STARTMENU):
+        bak = os.path.join(LNKBAK, str(i))
+        src, dst = (b, bak) if hide else (bak, b)
+        for f in (wslLinks() if hide else wslLinksHidden()):
+            if f.startswith(src + os.sep):
+                to = os.path.join(dst, os.path.relpath(f, src))
+                os.makedirs(os.path.dirname(to), exist_ok=True)
+                shutil.move(f, to)
+
+
 def actionTw(cat, name, fn, **kw):
     return Tw(cat, name, None, fn, None, action=True, **kw)
 
@@ -396,6 +449,10 @@ CUSTOM = {
                        '--accept-source-agreements', '--disable-interactivity', '--silent'], 1800), **kw),
     '"pien" command': lambda c, n, **kw: Tw(c, n, pathCheck, pathOn, pathOff, **kw),
     'Start menu shortcut': lambda c, n, **kw: Tw(c, n, lambda: os.path.exists(LNK), lnkOn, lnkOff, **kw),
+    'WSL': lambda c, n, **kw: Tw(c, n, wslState, lambda: runRc(['wsl.exe', '--install', '--no-distribution', '--web-download']),
+                                 lambda: runRc(['wsl.exe', '--uninstall']), **kw),
+    'Hide WSL Settings': lambda c, n, **kw: Tw(c, n, lambda: False if wslLinks() else (True if wslLinksHidden() else NA),
+                                               lambda: wslLinksMove(True), lambda: wslLinksMove(False), **kw),
 }
 
 
@@ -414,6 +471,8 @@ def fromEntry(cat, e):
         return capTw(cat, e['cap'], n, **kw)
     if ty == 'feat':
         return featTw(cat, e['feature'], n, **kw)
+    if ty == 'wsl-distro':
+        return distroTw(cat, e['distro'], n, **kw)
     if ty == 'winget':
         return wingetTw(cat, e['id'], e['match'], n, **kw)
     if ty == 'code':
