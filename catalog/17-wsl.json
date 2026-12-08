@@ -4,13 +4,13 @@
   "tweaks": [
     {"type": "code", "name": "WSL", "rec": false, "risk": 1, "reboot": true, "exe": "%ProgramFiles%\\WSL\\wsl.exe"},
     {"type": "code", "name": "Hide WSL Settings", "rec": false, "requires": "WSL/WSL"},
-    {"type": "wsl-distro", "name": "Ubuntu", "distro": "Ubuntu", "rec": false, "risk": 2, "requires": "WSL/WSL"},
-    {"type": "wsl-distro", "name": "Ubuntu-24.04", "distro": "Ubuntu-24.04", "rec": false, "risk": 2, "requires": "WSL/WSL"},
-    {"type": "wsl-distro", "name": "Debian", "distro": "Debian", "rec": false, "risk": 2, "requires": "WSL/WSL"},
-    {"type": "wsl-distro", "name": "archlinux", "distro": "archlinux", "rec": false, "risk": 2, "requires": "WSL/WSL"},
-    {"type": "wsl-distro", "name": "FedoraLinux-45", "distro": "FedoraLinux-45", "rec": false, "risk": 2, "requires": "WSL/WSL"},
-    {"type": "wsl-distro", "name": "kali-linux", "distro": "kali-linux", "rec": false, "risk": 2, "requires": "WSL/WSL"},
-    {"type": "wsl-distro", "name": "openSUSE-Tumbleweed", "distro": "openSUSE-Tumbleweed", "rec": false, "risk": 2, "requires": "WSL/WSL"},
-    {"type": "wsl-distro", "name": "AlmaLinux-10", "distro": "AlmaLinux-10", "rec": false, "risk": 2, "requires": "WSL/WSL"}
+    {"type": "wsl-distro", "name": "Ubuntu", "distro": "Ubuntu", "icon": "distro-ubuntu", "rec": false, "risk": 2, "requires": "WSL/WSL"},
+    {"type": "wsl-distro", "name": "Ubuntu-24.04", "distro": "Ubuntu-24.04", "icon": "distro-ubuntu", "rec": false, "risk": 2, "requires": "WSL/WSL"},
+    {"type": "wsl-distro", "name": "Debian", "distro": "Debian", "icon": "distro-debian", "rec": false, "risk": 2, "requires": "WSL/WSL"},
+    {"type": "wsl-distro", "name": "archlinux", "distro": "archlinux", "icon": "distro-arch", "rec": false, "risk": 2, "requires": "WSL/WSL"},
+    {"type": "wsl-distro", "name": "FedoraLinux-45", "distro": "FedoraLinux-45", "icon": "distro-fedora", "rec": false, "risk": 2, "requires": "WSL/WSL"},
+    {"type": "wsl-distro", "name": "kali-linux", "distro": "kali-linux", "icon": "distro-kali", "rec": false, "risk": 2, "requires": "WSL/WSL"},
+    {"type": "wsl-distro", "name": "openSUSE-Tumbleweed", "distro": "openSUSE-Tumbleweed", "icon": "distro-opensuse", "rec": false, "risk": 2, "requires": "WSL/WSL"},
+    {"type": "wsl-distro", "name": "AlmaLinux-10", "distro": "AlmaLinux-10", "icon": "distro-almalinux", "rec": false, "risk": 2, "requires": "WSL/WSL"}
   ]
 }
