@@ -1188,18 +1188,8 @@ class UI:
         H, W = s.scr.getmaxyx()
         s.wait(textwrap.wrap(t.desc, min(70, W - 10)) + ['', T('details.cat', cat=catName(t.cat))], t.label)
 
-    def credits(s):
-        paras = []
-        for p in T('credits', version=VERSION, artists='{artists}'):
-            if p != '{artists}':
-                paras.append(p)
-                continue
-            n = len(paras)
-            for c in (m.credit for m in (s.mascot, s.work, s.guide) if m.credit):
-                url = next((l for l in c[1:] if LINK.fullmatch(l)), None)
-                paras.append(f' - [{c[0]}]({url})' + '  '.join([''] + [l for l in c[1:] if l != url]) if url else ' - ' + '  '.join(c))
-            if len(paras) == n:
-                paras.append(T('credits.noArt'))
+    @staticmethod
+    def richText(paras):
         rich = []
         for p in paras:
             disp, spans, pos = '', [], 0
@@ -1211,54 +1201,69 @@ class UI:
             disp += p[pos:]
             spans += [(m.start(), m.end(), m.group()) for m in LINK.finditer(disp) if not any(a < m.end() and m.start() < b for a, b, _ in spans)]
             rich.append((disp, spans, '   ' if p.startswith(' - ') else ''))
-        if not hasattr(s, 'cart'):
-            s.cart = Mascot('credits')
-            s.cart.whole, s.cart.cell = True, s.mascot.cell
-        mode = mascotMode(s.mmode) if s.cart.found else 'off'
+        return rich
+
+    @staticmethod
+    def flow(rich, rw):
+        lines = []
+        for disp, spans, ind in rich:
+            cur, pre, first = None, '', True
+            for m in re.finditer(r'\S+', disp):
+                if cur and m.end() - cur[1] + len(pre) > rw:
+                    lines.append(tuple(cur))
+                    cur, pre = None, ind
+                if cur is None:
+                    cur = [disp, 0 if first else m.start(), m.end(), pre, spans]
+                    first = False
+                else:
+                    cur[2] = m.end()
+            lines.append(tuple(cur) if cur else (disp, 0, 0, '', spans))
+        return lines
+
+    def drawRich(s, lines, y, rx, rw, rows, off=0):
+        for i, (disp, a, b, pre, spans) in enumerate(lines[off:off + rows]):
+            x0 = rx + len(pre)
+            s.put(y + i, x0, disp[a:b], s.a('pink' if off + i == 0 else 'text'), rw - len(pre))
+            for sa, sb, url in spans:
+                lo, hi = max(sa, a), min(sb, b)
+                if lo < hi:
+                    s.put(y + i, x0 + lo - a, disp[lo:hi], s.a('cyan') | curses.A_UNDERLINE, rw - len(pre) - (lo - a))
+                    s.dhit.append((y + i, x0 + lo - a, 1, hi - lo, ('link', url)))
+
+    def artGeom(s, title, foot, art, wmax=124):
+        _, (iy, ix, ih, iw) = s.bigBox(title, foot, wmax)
+        mode = mascotMode(s.mmode) if art and art.found else 'off'
+        aw = (iw - 3) * 2 // 5 if mode != 'off' and iw >= 70 else 0
+        for r in range(ih if aw else 0):
+            s.put(iy + r, ix + aw + 1, '│', s.a('dark'))
+        return iy, ix, ih, iw, aw, ix + aw + (3 if aw else 2), iw - aw - (5 if aw else 4), mode
+
+    def paintArt(s, art, mode, iy, ix, aw, ih):
+        if not aw:
+            return
+        try:
+            conWrite(art.render(mode, iy + 1, ix + 1, aw - 1, ih - 2))
+        except Exception as e:
+            art.found = False
+            s.say('P-chan', T('say.artBroke', e=e), 'bad')
+
+    def textView(s, title, foot, paras, art):
+        rich = s.richText(paras)
         off = 0
         s.tmo(3000)
         try:
             while True:
-                rect, (iy, ix, ih, iw) = s.bigBox(T('credits.title'), T('credits.foot'), 124)
-                aw = (iw - 3) * 2 // 5 if mode != 'off' and iw >= 70 else 0
-                if aw:
-                    for r in range(ih):
-                        s.put(iy + r, ix + aw + 1, '│', s.a('dark'))
-                rx, rw = ix + aw + (3 if aw else 2), iw - aw - (5 if aw else 4)
-                lines = []
-                for disp, spans, ind in rich:
-                    cur, pre, first = None, '', True
-                    for m in re.finditer(r'\S+', disp):
-                        if cur and m.end() - cur[1] + len(pre) > rw:
-                            lines.append(tuple(cur))
-                            cur, pre = None, ind
-                        if cur is None:
-                            cur = [disp, 0 if first else m.start(), m.end(), pre, spans]
-                            first = False
-                        else:
-                            cur[2] = m.end()
-                    lines.append(tuple(cur) if cur else (disp, 0, 0, '', spans))
+                iy, ix, ih, iw, aw, rx, rw, mode = s.artGeom(title, foot, art)
+                lines = s.flow(rich, rw)
                 rows = ih - 2
                 off = max(0, min(off, len(lines) - rows))
-                for i, (disp, a, b, pre, spans) in enumerate(lines[off:off + rows]):
-                    y, x0 = iy + 1 + i, rx + len(pre)
-                    s.put(y, x0, disp[a:b], s.a('pink' if off + i == 0 else 'text'), rw - len(pre))
-                    for sa, sb, url in spans:
-                        lo, hi = max(sa, a), min(sb, b)
-                        if lo < hi:
-                            s.put(y, x0 + lo - a, disp[lo:hi], s.a('cyan') | curses.A_UNDERLINE, rw - len(pre) - (lo - a))
-                            s.dhit.append((y, x0 + lo - a, 1, hi - lo, ('link', url)))
+                s.drawRich(lines, iy + 1, rx, rw, rows, off)
                 if off:
                     s.put(iy, ix + iw - 4, '^^^', s.a('dim'))
                 if off + rows < len(lines):
                     s.put(iy + ih - 1, ix + iw - 4, 'vvv', s.a('dim'))
                 s.flip()
-                if aw:
-                    try:
-                        conWrite(s.cart.render(mode, iy + 1, ix + 1, aw - 1, ih - 2))
-                    except Exception as e:
-                        mode = 'off'
-                        s.say('P-chan', T('say.artBroke', e=e), 'bad')
+                s.paintArt(art, mode, iy, ix, aw, ih)
                 k = s.key()
                 if k == curses.KEY_MOUSE:
                     ev = s.mouseEv()
@@ -1285,6 +1290,23 @@ class UI:
         finally:
             s.scr.clearok(True)
             s.burst = 4
+
+    def credits(s):
+        paras = []
+        for p in T('credits', version=VERSION, artists='{artists}'):
+            if p != '{artists}':
+                paras.append(p)
+                continue
+            n = len(paras)
+            for c in (m.credit for m in (s.mascot, s.work, s.guide) if m.credit):
+                url = next((l for l in c[1:] if LINK.fullmatch(l)), None)
+                paras.append(f' - [{c[0]}]({url})' + '  '.join([''] + [l for l in c[1:] if l != url]) if url else ' - ' + '  '.join(c))
+            if len(paras) == n:
+                paras.append(T('credits.noArt'))
+        if not hasattr(s, 'cart'):
+            s.cart = Mascot('credits')
+            s.cart.whole, s.cart.cell = True, s.mascot.cell
+        s.textView(T('credits.title'), T('credits.foot'), paras, s.cart)
 
     def wizard(s):
         cfg = loadCfg()
