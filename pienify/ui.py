@@ -1,9 +1,9 @@
 import ctypes, curses, os, re, shutil, subprocess, textwrap, threading, time
 from ctypes import wintypes
 from .config import ADMIN, DRY, HOME, MODE, VERSION, loadCfg, saveCfg
-from . import icons
+from . import icons, lang
 from .icons import catIcon, pfnMap, realIcon
-from .images import cover, onBg, scaleNearest, sixel
+from .images import blocks, cover, fit, onBg, pngLoad, scaleNearest, sixel
 from .lang import T, cat as catName
 from .mascot import Mascot
 from .sysutil import HKLM, probe, regGet
@@ -16,6 +16,9 @@ GAUGES = [('gauge.bloat', ('Apps', 'Components')), ('gauge.spying', ('Telemetry'
 
 
 FACES = ['(^_^)', '(^_^)', '(o_o)', '(-_-;)', '(;_;)', 'pien (;_;)']
+
+
+FLAGS = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'assets', 'flags')
 
 
 DESK = '  .     *       .            +      .   '
@@ -75,6 +78,9 @@ class UI:
             curses.mouseinterval(0)
         except curses.error:
             pass
+        s.greet()
+
+    def greet(s):
         s.say('P-chan', T('say.hi'))
         if DRY:
             s.say('P-chan', T('say.dry'), 'pend')
@@ -1215,6 +1221,97 @@ class UI:
         cfg['wizard'] = True
         saveCfg(cfg)
 
+    def setLang(s, code):
+        lang.use(code)
+        if MODE == 'persistent':
+            cfg = loadCfg()
+            cfg['lang'] = code
+            saveCfg(cfg)
+        s.TITLES = {n: T('title.' + n) for n in s.WINS}
+        s.FOOTS = {n: T('foot.' + n) for n in s.WINS}
+        s.sys = sysLines()
+        for t in s.tws:
+            t.tr()
+        s.chat, s.chatOff = [], 0
+        s.greet()
+
+    def flag(s, code, mode, wc, hc):
+        key = ('flag', code, mode, wc, hc)
+        if key not in s.iconCache:
+            out = ''
+            try:
+                img = pngLoad(os.path.join(FLAGS, code + '.png'))
+                cw, ch = s.mascot.cell if mode == 'sixel' else (1, 2)
+                img = fit(img, wc * cw, hc * ch)
+                out = (img, -(-img[0] // cw))
+            except OSError:
+                pass
+            s.iconCache[key] = out
+        return s.iconCache[key]
+
+    def pickLang(s):
+        langs = lang.available()
+        if len(langs) < 2:
+            return
+        sel = next((i for i, l in enumerate(langs) if l[0] == lang.CODE), 0)
+        mode = mascotMode(s.mmode)
+        fw, fh = 8, 2
+        s.scr.timeout(3000)
+        pick = None
+        try:
+            while pick is None:
+                s.draw(paint=False, flush=False)
+                s.veil()
+                s.dhit = []
+                H, W = s.scr.getmaxyx()
+                title = ' / '.join(dict.fromkeys(p for _, _, p in langs if p)) or 'language'
+                w = min(W - 4, max(len(title) + 14, max(len(n) for _, n, _ in langs) + fw + 12))
+                h = min(H - 3, len(langs) * (fh + 1) + 3)
+                y0, x0 = (H - h) // 2, (W - w) // 2
+                if s.dlgClr != ('lang', y0, x0, h, w):
+                    s.dlgClr = ('lang', y0, x0, h, w)
+                    s.scr.clearok(True)
+                iy, ix, ih, iw = s.frame(y0, x0, h, w, title, True, 'Enter OK')
+                art = []
+                for i, (code, name, _) in enumerate(langs):
+                    y = iy + 1 + i * (fh + 1)
+                    if y + fh > iy + ih:
+                        break
+                    att = s.a('sel') if i == sel else s.a('text')
+                    for r in range(fh):
+                        s.put(y + r, ix + 1, ' ' * (iw - 2), att)
+                    f = s.flag(code, mode, fw, fh) if mode != 'off' else ''
+                    if f:
+                        art.append((y, ix + 2 + max(0, (fw - f[1]) // 2), f[0]))
+                    else:
+                        s.put(y, ix + 2, f'[{code.upper()}]', att)
+                    s.put(y, ix + fw + 4, name, att | curses.A_BOLD)
+                    s.put(y + 1, ix + fw + 4, code, att if i == sel else s.a('dim'))
+                    s.dhit.append((y, ix + 1, fh, iw - 2, ('line', i)))
+                s.scr.refresh()
+                if art:
+                    conWrite(''.join(f'\x1b[{y + 1};{x + 1}H' + sixel(img) if mode == 'sixel' else blocks(img, y + 1, x + 1) for y, x, img in art))
+                k = s.key()
+                if k == curses.KEY_MOUSE:
+                    ev = s.mouseEv()
+                    hit = s.hitAt(s.dhit, ev[1], ev[0]) if ev else None
+                    if ev and ev[2] & curses.BUTTON1_PRESSED and hit and hit[0] == 'line':
+                        sel = pick = hit[1]
+                    elif ev and ev[2] & (curses.BUTTON4_PRESSED | curses.BUTTON5_PRESSED):
+                        sel = (sel + (-1 if ev[2] & curses.BUTTON4_PRESSED else 1)) % len(langs)
+                elif k in (curses.KEY_UP, 'k', 'л', curses.KEY_LEFT):
+                    sel = (sel - 1) % len(langs)
+                elif k in (curses.KEY_DOWN, 'j', 'о', curses.KEY_RIGHT, '\t'):
+                    sel = (sel + 1) % len(langs)
+                elif k in ('\n', '\r', ' ', curses.KEY_ENTER):
+                    pick = sel
+                elif k == '\x1b':
+                    return
+        finally:
+            s.scr.clearok(True)
+            s.burst = 4
+        s.setLang(langs[pick][0])
+
     def askMaximize(s):
         if winState() in (None, 'max', 'full'):
             return
@@ -1251,6 +1348,8 @@ class UI:
 
     def loop(s):
         s.askMaximize()
+        if not lang.chosen():
+            s.pickLang()
         s.rescan()
         s.warmWork()
         s.wizard()
