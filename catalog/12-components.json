@@ -1,0 +1,15 @@
+{
+  "cat": "Components",
+  "tags": ["gauge:bloat"],
+  "tweaks": [
+    {"type": "cap", "name": "Steps Recorder", "cap": "App.StepsRecorder", "exe": "%SystemRoot%\\System32\\psr.exe"},
+    {"type": "cap", "name": "Math Recognizer", "cap": "MathRecognizer", "exe": "%ProgramFiles%\\Common Files\\Microsoft Shared\\Ink\\mip.exe"},
+    {"type": "cap", "name": "PowerShell ISE", "cap": "Microsoft.Windows.PowerShell.ISE", "exe": "%SystemRoot%\\System32\\WindowsPowerShell\\v1.0\\powershell_ise.exe"},
+    {"type": "cap", "name": "Internet Explorer mode", "cap": "Browser.InternetExplorer", "exe": "%ProgramFiles%\\Internet Explorer\\iexplore.exe"},
+    {"type": "cap", "name": "Fax and Scan", "cap": "Print.Fax.Scan", "exe": "%SystemRoot%\\System32\\WFS.exe"},
+    {"type": "cap", "name": "Legacy Windows Media Player", "cap": "Media.WindowsMediaPlayer", "exe": "%ProgramFiles%\\Windows Media Player\\wmplayer.exe"},
+    {"type": "cap", "name": "WordPad", "cap": "Microsoft.Windows.WordPad", "exe": "%ProgramFiles%\\Windows NT\\Accessories\\wordpad.exe"},
+    {"type": "cap", "name": "Quick Assist (legacy)", "cap": "App.Support.QuickAssist", "exe": "%SystemRoot%\\System32\\quickassist.exe"},
+    {"type": "cap", "name": "Windows Hello Face", "cap": "Hello.Face", "rec": false, "tags": ["keep"]}
+  ]
+}

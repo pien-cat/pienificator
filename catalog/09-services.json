@@ -1,0 +1,18 @@
+{
+  "cat": "Services",
+  "tweaks": [
+    {"type": "svc", "name": "Xbox services", "svcs": {"XblAuthManager": "demand", "XblGameSave": "demand", "XboxNetApiSvc": "demand", "XboxGipSvc": "demand"}, "tags": ["xbox"]},
+    {"type": "svc", "name": "Downloaded Maps Manager", "svcs": {"MapsBroker": "delayed-auto"}},
+    {"type": "svc", "name": "Retail Demo", "svcs": {"RetailDemo": "demand"}},
+    {"type": "svc", "name": "Wallet", "svcs": {"WalletService": "demand"}},
+    {"type": "svc", "name": "Phone service", "svcs": {"PhoneSvc": "demand"}},
+    {"type": "svc", "name": "Fax", "svcs": {"Fax": "demand"}},
+    {"type": "svc", "name": "Error Reporting service", "svcs": {"WerSvc": "demand"}},
+    {"type": "svc", "name": "Insider service", "svcs": {"wisvc": "demand"}},
+    {"type": "svc", "name": "Search indexer", "svcs": {"WSearch": "delayed-auto"}, "rec": false, "exe": "%SystemRoot%\\System32\\SearchIndexer.exe"},
+    {"type": "svc", "name": "SysMain (Superfetch)", "svcs": {"SysMain": "auto"}, "rec": false},
+    {"type": "reg", "name": "No background UWP apps", "rec": false, "risk": 1, "vals": [
+      ["HKLM", "SOFTWARE\\Policies\\Microsoft\\Windows\\AppPrivacy", "LetAppsRunInBackground", 2]
+    ]}
+  ]
+}

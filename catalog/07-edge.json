@@ -1,0 +1,20 @@
+{
+  "cat": "Edge",
+  "tags": ["gauge:nags", "privacy"],
+  "exe": "%ProgramFiles(x86)%\\Microsoft\\Edge\\Application\\msedge.exe",
+  "tweaks": [
+    {"type": "reg", "name": "Edge without junk", "vals": [
+      ["HKLM", "SOFTWARE\\Policies\\Microsoft\\Edge", "HubsSidebarEnabled", 0],
+      ["HKLM", "SOFTWARE\\Policies\\Microsoft\\Edge", "HideFirstRunExperience", 1],
+      ["HKLM", "SOFTWARE\\Policies\\Microsoft\\Edge", "EdgeShoppingAssistantEnabled", 0],
+      ["HKLM", "SOFTWARE\\Policies\\Microsoft\\Edge", "PersonalizationReportingEnabled", 0],
+      ["HKLM", "SOFTWARE\\Policies\\Microsoft\\Edge", "ShowMicrosoftRewards", 0],
+      ["HKLM", "SOFTWARE\\Policies\\Microsoft\\Edge", "DiagnosticData", 0],
+      ["HKLM", "SOFTWARE\\Policies\\Microsoft\\Edge", "ShowRecommendationsEnabled", 0]
+    ]},
+    {"type": "reg", "name": "Edge not in background", "vals": [
+      ["HKLM", "SOFTWARE\\Policies\\Microsoft\\Edge", "StartupBoostEnabled", 0],
+      ["HKLM", "SOFTWARE\\Policies\\Microsoft\\Edge", "BackgroundModeEnabled", 0]
+    ]}
+  ]
+}

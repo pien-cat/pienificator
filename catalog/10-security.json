@@ -1,0 +1,17 @@
+{
+  "cat": "Security",
+  "tweaks": [
+    {"type": "svc", "name": "Print Spooler off", "svcs": {"Spooler": "auto"}, "exe": "%SystemRoot%\\System32\\printui.exe"},
+    {"type": "svc", "name": "SMB server off", "svcs": {"LanmanServer": "auto"}},
+    {"type": "code", "name": "NetBIOS over TCP/IP off"},
+    {"type": "feat", "name": "SMB1 off", "feature": "SMB1Protocol"},
+    {"type": "reg", "name": "Remote Desktop off", "exe": "%SystemRoot%\\System32\\mstsc.exe", "vals": [
+      ["HKLM", "SYSTEM\\CurrentControlSet\\Control\\Terminal Server", "fDenyTSConnections", 1, 0]
+    ]},
+    {"type": "reg", "name": "Remote Assistance off", "vals": [
+      ["HKLM", "SYSTEM\\CurrentControlSet\\Control\\Remote Assistance", "fAllowToGetHelp", 0, 1]
+    ]},
+    {"type": "svc", "name": "WinRM off", "svcs": {"WinRM": "demand"}},
+    {"type": "code", "name": "Public network: block all inbound", "risk": 1}
+  ]
+}

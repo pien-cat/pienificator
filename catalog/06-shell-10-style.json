@@ -1,0 +1,21 @@
+{
+  "cat": "Shell 10-style",
+  "tags": ["shell"],
+  "exe": "%SystemRoot%\\explorer.exe",
+  "tweaks": [
+    {"type": "reg", "name": "Start on the left", "vals": [
+      ["HKCU", "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced", "TaskbarAl", 0]
+    ]},
+    {"type": "code", "name": "Classic context menu"},
+    {"type": "reg", "name": "Show file extensions", "vals": [
+      ["HKCU", "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced", "HideFileExt", 0, 1]
+    ]},
+    {"type": "reg", "name": "Explorer opens This PC", "vals": [
+      ["HKCU", "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced", "LaunchTo", 1]
+    ]},
+    {"type": "reg", "name": "No Chat / Teams button", "vals": [
+      ["HKCU", "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced", "TaskbarMn", 0],
+      ["HKLM", "SOFTWARE\\Policies\\Microsoft\\Windows\\Windows Chat", "ChatIcon", 3]
+    ]}
+  ]
+}

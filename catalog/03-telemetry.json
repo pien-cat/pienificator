@@ -1,0 +1,53 @@
+{
+  "cat": "Telemetry",
+  "tags": ["gauge:spying", "privacy"],
+  "tweaks": [
+    {"type": "reg", "name": "Minimum diagnostic data", "vals": [
+      ["HKLM", "SOFTWARE\\Policies\\Microsoft\\Windows\\DataCollection", "AllowTelemetry", 0],
+      ["HKLM", "SOFTWARE\\Policies\\Microsoft\\Windows\\DataCollection", "LimitDiagnosticLogCollection", 1],
+      ["HKLM", "SOFTWARE\\Policies\\Microsoft\\Windows\\DataCollection", "DisableOneSettingsDownloads", 1],
+      ["HKLM", "SOFTWARE\\Policies\\Microsoft\\Windows\\DataCollection", "AllowDeviceNameInTelemetry", 0],
+      ["HKLM", "SOFTWARE\\Policies\\Microsoft\\Windows\\DataCollection", "DoNotShowFeedbackNotifications", 1]
+    ]},
+    {"type": "svc", "name": "Telemetry services", "svcs": {"DiagTrack": "auto", "dmwappushservice": "demand"}},
+    {"type": "task", "name": "Telemetry scheduled tasks", "tasks": [
+      "\\Microsoft\\Windows\\Application Experience\\Microsoft Compatibility Appraiser",
+      "\\Microsoft\\Windows\\Application Experience\\ProgramDataUpdater",
+      "\\Microsoft\\Windows\\Customer Experience Improvement Program\\Consolidator",
+      "\\Microsoft\\Windows\\Customer Experience Improvement Program\\UsbCeip",
+      "\\Microsoft\\Windows\\DiskDiagnostic\\Microsoft-Windows-DiskDiagnosticDataCollector",
+      "\\Microsoft\\Windows\\Feedback\\Siuf\\DmClient",
+      "\\Microsoft\\Windows\\Feedback\\Siuf\\DmClientOnScenarioDownload",
+      "\\Microsoft\\Windows\\Windows Error Reporting\\QueueReporting",
+      "\\Microsoft\\Windows\\Autochk\\Proxy"
+    ]},
+    {"type": "reg", "name": "No advertising ID", "vals": [
+      ["HKLM", "SOFTWARE\\Policies\\Microsoft\\Windows\\AdvertisingInfo", "DisabledByGroupPolicy", 1],
+      ["HKCU", "Software\\Microsoft\\Windows\\CurrentVersion\\AdvertisingInfo", "Enabled", 0]
+    ]},
+    {"type": "reg", "name": "No activity history", "vals": [
+      ["HKLM", "SOFTWARE\\Policies\\Microsoft\\Windows\\System", "EnableActivityFeed", 0],
+      ["HKLM", "SOFTWARE\\Policies\\Microsoft\\Windows\\System", "PublishUserActivities", 0],
+      ["HKLM", "SOFTWARE\\Policies\\Microsoft\\Windows\\System", "UploadUserActivities", 0]
+    ]},
+    {"type": "reg", "name": "No tailored experiences", "vals": [
+      ["HKCU", "Software\\Microsoft\\Windows\\CurrentVersion\\Privacy", "TailoredExperiencesWithDiagnosticDataEnabled", 0],
+      ["HKCU", "Software\\Policies\\Microsoft\\Windows\\CloudContent", "DisableTailoredExperiencesWithDiagnosticData", 1]
+    ]},
+    {"type": "reg", "name": "No typing & inking collection", "vals": [
+      ["HKCU", "Software\\Microsoft\\InputPersonalization", "RestrictImplicitTextCollection", 1],
+      ["HKCU", "Software\\Microsoft\\InputPersonalization", "RestrictImplicitInkCollection", 1],
+      ["HKCU", "Software\\Microsoft\\Personalization\\Settings", "AcceptedPrivacyPolicy", 0]
+    ]},
+    {"type": "reg", "name": "No feedback requests", "vals": [
+      ["HKCU", "Software\\Microsoft\\Siuf\\Rules", "NumberOfSIUFInPeriod", 0]
+    ]},
+    {"type": "reg", "name": "No CEIP / inventory", "vals": [
+      ["HKLM", "SOFTWARE\\Policies\\Microsoft\\SQMClient\\Windows", "CEIPEnable", 0],
+      ["HKLM", "SOFTWARE\\Policies\\Microsoft\\Windows\\AppCompat", "AITEnable", 0]
+    ]},
+    {"type": "reg", "name": "No error reporting upload", "vals": [
+      ["HKLM", "SOFTWARE\\Policies\\Microsoft\\Windows\\Windows Error Reporting", "Disabled", 1]
+    ]}
+  ]
+}

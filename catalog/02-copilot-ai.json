@@ -1,0 +1,27 @@
+{
+  "cat": "Copilot & AI",
+  "tags": ["gauge:spying", "privacy"],
+  "tweaks": [
+    {"type": "reg", "name": "Turn off Windows Copilot", "vals": [
+      ["HKLM", "SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsCopilot", "TurnOffWindowsCopilot", 1],
+      ["HKCU", "Software\\Policies\\Microsoft\\Windows\\WindowsCopilot", "TurnOffWindowsCopilot", 1],
+      ["HKCU", "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced", "ShowCopilotButton", 0]
+    ]},
+    {"type": "reg", "name": "Block Recall snapshots", "vals": [
+      ["HKLM", "SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsAI", "DisableAIDataAnalysis", 1],
+      ["HKLM", "SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsAI", "AllowRecallEnablement", 0]
+    ]},
+    {"type": "reg", "name": "Turn off Click to Do", "vals": [
+      ["HKLM", "SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsAI", "DisableClickToDo", 1]
+    ]},
+    {"type": "feat", "name": "Disable Recall component", "feature": "Recall"},
+    {"type": "reg", "name": "No AI in Paint", "vals": [
+      ["HKLM", "SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\Paint", "DisableCocreator", 1],
+      ["HKLM", "SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\Paint", "DisableGenerativeFill", 1],
+      ["HKLM", "SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\Paint", "DisableImageCreator", 1]
+    ]},
+    {"type": "reg", "name": "No AI in Notepad", "vals": [
+      ["HKLM", "SOFTWARE\\Policies\\WindowsNotepad", "DisableAIFeatures", 1]
+    ]}
+  ]
+}

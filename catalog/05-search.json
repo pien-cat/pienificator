@@ -1,0 +1,21 @@
+{
+  "cat": "Search",
+  "tags": ["gauge:nags", "privacy", "shell"],
+  "exe": "%SystemRoot%\\explorer.exe",
+  "tweaks": [
+    {"type": "reg", "name": "No Bing / web results", "vals": [
+      ["HKLM", "SOFTWARE\\Policies\\Microsoft\\Windows\\Windows Search", "DisableWebSearch", 1],
+      ["HKLM", "SOFTWARE\\Policies\\Microsoft\\Windows\\Windows Search", "ConnectedSearchUseWeb", 0],
+      ["HKLM", "SOFTWARE\\Policies\\Microsoft\\Windows\\Windows Search", "AllowCortana", 0],
+      ["HKCU", "Software\\Policies\\Microsoft\\Windows\\Explorer", "DisableSearchBoxSuggestions", 1],
+      ["HKCU", "Software\\Microsoft\\Windows\\CurrentVersion\\Search", "BingSearchEnabled", 0]
+    ]},
+    {"type": "reg", "name": "No search highlights", "vals": [
+      ["HKLM", "SOFTWARE\\Policies\\Microsoft\\Windows\\Windows Search", "EnableDynamicContentInWSB", 0],
+      ["HKCU", "Software\\Microsoft\\Windows\\CurrentVersion\\SearchSettings", "IsDynamicSearchBoxEnabled", 0]
+    ]},
+    {"type": "reg", "name": "Search as icon", "vals": [
+      ["HKCU", "Software\\Microsoft\\Windows\\CurrentVersion\\Search", "SearchboxTaskbarMode", 1]
+    ]}
+  ]
+}

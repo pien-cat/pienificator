@@ -1,0 +1,11 @@
+{
+  "cat": "Disk",
+  "tweaks": [
+    {"type": "code", "name": "Hibernation off", "exe": "%SystemRoot%\\System32\\powercfg.cpl"},
+    {"type": "reg", "name": "Fast startup off", "exe": "%SystemRoot%\\System32\\powercfg.cpl", "vals": [
+      ["HKLM", "SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Power", "HiberbootEnabled", 0, 1]
+    ]},
+    {"type": "code", "name": "Reserved storage off", "exe": "%SystemRoot%\\System32\\cleanmgr.exe"},
+    {"type": "code", "name": "WinSxS cleanup + ResetBase", "rec": false, "exe": "%SystemRoot%\\System32\\cleanmgr.exe"}
+  ]
+}

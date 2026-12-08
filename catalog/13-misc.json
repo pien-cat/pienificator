@@ -1,0 +1,9 @@
+{
+  "cat": "Misc",
+  "tweaks": [
+    {"type": "code", "name": "Remove OneDrive", "rec": false, "exe": "%LOCALAPPDATA%\\Microsoft\\OneDrive\\OneDrive.exe"},
+    {"type": "reg", "name": "Hardware clock in UTC", "exe": "%SystemRoot%\\System32\\timedate.cpl", "vals": [
+      ["HKLM", "SYSTEM\\CurrentControlSet\\Control\\TimeZoneInformation", "RealTimeIsUniversal", 1]
+    ]}
+  ]
+}

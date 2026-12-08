@@ -1,0 +1,17 @@
+{
+  "cat": "Updates",
+  "tags": ["gauge:nags", "updates"],
+  "tweaks": [
+    {"type": "code", "name": "Block Windows Update (Store-safe)", "risk": 2},
+    {"type": "reg", "name": "No driver updates via WU", "vals": [
+      ["HKLM", "SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsUpdate", "ExcludeWUDriversInQualityUpdate", 1],
+      ["HKLM", "SOFTWARE\\Policies\\Microsoft\\Windows\\DriverSearching", "SearchOrderConfig", 0]
+    ]},
+    {"type": "svc", "name": "Update Orchestrator off", "svcs": {"UsoSvc": "delayed-auto"}, "risk": 1},
+    {"type": "svc", "name": "Update Medic off", "svcs": {"WaaSMedicSvc": "demand"}, "risk": 1},
+    {"type": "reg", "name": "No P2P update sharing", "vals": [
+      ["HKLM", "SOFTWARE\\Policies\\Microsoft\\Windows\\DeliveryOptimization", "DODownloadMode", 0]
+    ]},
+    {"type": "code", "name": "Clean update download cache"}
+  ]
+}
