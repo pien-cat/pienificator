@@ -1,4 +1,4 @@
-import ctypes, curses, os, re, shutil, subprocess, textwrap, threading, time
+import ctypes, curses, os, re, shutil, subprocess, tempfile, textwrap, threading, time
 from ctypes import wintypes
 from .config import ADMIN, DRY, HOME, MODE, VERSION, loadCfg, saveCfg
 from . import icons, lang
@@ -802,7 +802,10 @@ class UI:
     def openLink(s, url):
         href = url if url.startswith('http') else ('mailto:' + url if '@' in url else 'https://' + url)
         try:
-            subprocess.Popen(['explorer.exe', href], creationflags=0x08000000)
+            f = os.path.join(tempfile.gettempdir(), 'pienify-link.url')
+            with open(f, 'w', encoding='utf-8') as fh:
+                fh.write(f'[InternetShortcut]\nURL={href}\n')
+            subprocess.Popen(['explorer.exe', f], creationflags=0x08000000)
             s.say('P-chan', T('say.opening', href=href))
         except OSError as e:
             s.say('P-chan', T('say.cannotOpen', href=href, e=e), 'bad')
