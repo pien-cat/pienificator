@@ -4,6 +4,7 @@ from .config import ADMIN, DRY, HOME, MODE, VERSION, loadCfg, saveCfg
 from . import icons
 from .icons import catIcon, pfnMap, realIcon
 from .images import cover, onBg, scaleNearest, sixel
+from .lang import T, cat as catName
 from .mascot import Mascot
 from .sysutil import HKLM, probe, regGet
 from .term import applyPalette, conWrite, isGo, mascotMode, maximize, winState
@@ -11,7 +12,7 @@ from .templates import builtins, plan, save, tid, userList
 from .tweaks import NA, R, doApply
 
 
-GAUGES = [('BLOAT', ('Apps', 'Components')), ('SPYING', ('Telemetry', 'Copilot & AI')), ('NAGS', ('Ads & nags', 'Search', 'Updates', 'Edge'))]
+GAUGES = [('gauge.bloat', ('Apps', 'Components')), ('gauge.spying', ('Telemetry', 'Copilot & AI')), ('gauge.nags', ('Ads & nags', 'Search', 'Updates', 'Edge'))]
 
 
 FACES = ['(^_^)', '(^_^)', '(o_o)', '(-_-;)', '(;_;)', 'pien (;_;)']
@@ -36,14 +37,14 @@ def sysLines():
     drv = os.environ.get('SystemDrive', 'C:')
     du = shutil.disk_usage(drv + '\\')
     return [f"{'Windows 11' if b >= 22000 else 'Windows 10'} {regGet(HKLM, cv, 'EditionID')} {regGet(HKLM, cv, 'DisplayVersion')}",
-            f"build {b}.{regGet(HKLM, cv, 'UBR')}",
-            f"{drv} {du.free / 2**30:.0f}/{du.total / 2**30:.0f}G free  RAM {m.tp / 2**30:.0f}G"]
+            T('sys.build', build=f"{b}.{regGet(HKLM, cv, 'UBR')}"),
+            T('sys.disk', drv=drv, free=f'{du.free / 2**30:.0f}', total=f'{du.total / 2**30:.0f}', ram=f'{m.tp / 2**30:.0f}')]
 
 
 class UI:
     WINS = ['tweaks', 'stats', 'chat']
-    TITLES = {'tweaks': 'Tweaks.exe', 'stats': 'stats.exe', 'chat': 'pienChat'}
-    FOOTS = {'tweaks': 'Space toggle  A all  T templates  G go  Tab pane  ? help', 'stats': 'I credits', 'chat': 'wheel scrolls'}
+    TITLES = {n: T('title.' + n) for n in WINS}
+    FOOTS = {n: T('foot.' + n) for n in WINS}
 
     def __init__(s, scr, tws, mascot, work):
         s.scr, s.tws, s.mascot, s.work = scr, tws, mascot, work
@@ -74,9 +75,9 @@ class UI:
             curses.mouseinterval(0)
         except curses.error:
             pass
-        s.say('P-chan', 'hi Ame-chan~ lemme look at your computah first pls (o_o)')
+        s.say('P-chan', T('say.hi'))
         if DRY:
-            s.say('P-chan', 'DRY RUN: I will pretend to do everything and touch nothing. promise (^_^)', 'pend')
+            s.say('P-chan', T('say.dry'), 'pend')
 
     def zone(s, y, x, h, w, *act):
         s.hit.append((y, x, h, w, act))
@@ -150,21 +151,20 @@ class UI:
         elif a0 == 'go':
             return 'go'
         elif a0 == 'pet':
-            s.say('P-chan', ['nya... (^_^)', 'pien (;_;)', 'Ame, did you remove Copilot yet?', 'more debloat. MORE.',
-                           'I was watching you click things (o_o)', 'headpats accepted (^_^)'][int(time.time()) % 6])
+            pets = T('pet')
+            s.say('P-chan', pets[int(time.time()) % len(pets)])
         return None
 
     def startMenu(s):
-        acts = [('Apply queue', s.apply), ('Queue...', lambda: s.queueView() == 'go' and s.apply()), ('Templates...', s.templates),
-                ('Chat log', s.chatView), ('Recommend everything', lambda: s.recommend(s.cats)),
-                ('Select all everywhere', lambda: s.selectAll(s.cats)), ('Clear queue', lambda: (s.pend.clear(), s.say('P-chan', 'queue cleared'))),
-                ('Rescan system', s.rescan), ('Help', s.help), ('Credits', s.credits), ('Quit', None)]
+        acts = list(zip(T('menu'), [s.apply, lambda: s.queueView() == 'go' and s.apply(), s.templates, s.chatView, lambda: s.recommend(s.cats),
+                                    lambda: s.selectAll(s.cats), lambda: (s.pend.clear(), s.say('P-chan', T('say.queueCleared'))),
+                                    s.rescan, s.help, s.credits, None]))
         sel = 0
         s.scr.timeout(3000)
         while True:
             H, W = s.scr.getmaxyx()
             h = len(acts) + 4
-            s.dialog([f' {n}' for n, _ in acts], 'pien menu', (), hl=sel, at=(max(1, H - 1 - h - 1), 0), lineZones=True)
+            s.dialog([f' {n}' for n, _ in acts], T('menu.title'), (), hl=sel, at=(max(1, H - 1 - h - 1), 0), lineZones=True)
             k = s.key()
             pick = None
             if k == curses.KEY_MOUSE:
@@ -333,7 +333,7 @@ class UI:
             npend = sum(1 for t in ts if t in s.pend)
             right = (f'+{npend} ' if npend else '') + f'{done}/{len(ts)}'
             ox = 3 if s.icons else 0
-            label = f' {cat}'[:lw - ox - len(right) - 2].ljust(lw - ox - len(right) - 1) + right
+            label = f' {catName(cat)}'[:lw - ox - len(right) - 2].ljust(lw - ox - len(right) - 1) + right
             attr = s.a('sel') if i == s.ci and foc and s.pane == 0 else (s.a('pink') if i == s.ci else s.a('text'))
             s.put(iy + r, ix + ox, label.ljust(lw - ox), attr, lw - ox)
             if s.icons:
@@ -357,7 +357,7 @@ class UI:
             base = s.a('sel') if sel else (s.a('text') if t.rec else s.a('dim'))
             s.put(iy + r, rx, ' [', base, rw)
             s.put(iy + r, rx + 2, g, base if sel else ga)
-            s.put(iy + r, rx + 3, ('] ' + t.name)[:rw - 7].ljust(rw - 7) + tags + ' ', base, rw - 3)
+            s.put(iy + r, rx + 3, ('] ' + t.label)[:rw - 7].ljust(rw - 7) + tags + ' ', base, rw - 3)
             s.zone(iy + r, rx, 1, rw, 'item', i)
             s.zone(iy + r, rx, 1, 4, 'check', i)
         bw, bh = 16, 3
@@ -366,16 +366,16 @@ class UI:
         if its:
             t = its[s.ti]
             y = iy + lh + 1
-            st = 'one-shot action' if t.action else {True: 'applied', False: 'not applied', NA: 'not on this system', None: 'unknown'}.get(t.state, '?')
-            flags = [st, ['safe', 'careful', 'risky'][t.risk], 'recommended' if t.rec else 'optional']
+            st = T('state.action') if t.action else T({True: 'state.on', False: 'state.off', NA: 'state.na'}.get(t.state, 'state.unknown'))
+            flags = [st, T('risk')[t.risk], T('flag.rec' if t.rec else 'flag.opt')]
             if t.reboot:
-                flags.append('reboot')
+                flags.append(T('flag.reboot'))
             if t.off is None and not t.action:
-                flags.append('one-way')
+                flags.append(T('flag.oneway'))
             if s.icons:
                 s.sprites.append((y + 1, ix + 1, 6, 3, ('big', t)))
-            s.put(y, ix + 1 + dx, t.name, s.a('cyan'), tw)
-            s.put(y, ix + len(t.name) + 3 + dx, '| ' + ' | '.join(flags), s.a('dim'), max(0, tw - len(t.name) - 3))
+            s.put(y, ix + 1 + dx, t.label, s.a('cyan'), tw)
+            s.put(y, ix + len(t.label) + 3 + dx, '| ' + ' | '.join(flags), s.a('dim'), max(0, tw - len(t.label) - 3))
             for j, line in enumerate(textwrap.wrap(t.desc, tw)[:dh - 1]):
                 s.put(y + 1 + j, ix + 1 + dx, line, s.a('text'))
         s.goButton(iy + lh + 1 + max(0, (dh - bh) // 2), ix + iw - bw - 2, bw, bh)
@@ -388,8 +388,8 @@ class UI:
             s.put(y + r, x, ' ' * w, att)
             s.put(y + r + 1, x + w, '▒', sh)
         s.put(y + h, x + 1, '▒' * w, sh)
-        s.put(y + h // 2, x, 'GO! >>'.center(w), att | curses.A_BOLD)
-        s.put(y + h - 1, x, (f'{n} queued' if n else 'queue empty').center(w), att)
+        s.put(y + h // 2, x, T('go.label').center(w), att | curses.A_BOLD)
+        s.put(y + h - 1, x, (T('go.queued', n=n) if n else T('go.empty')).center(w), att)
         s.zone(y, x, h, w, 'go')
 
     def drawStats(s, iy, ix, ih, iw):
@@ -400,7 +400,7 @@ class UI:
         bw = max(4, iw - 14)
         for n, v in g:
             col = 'on' if v < 25 else ('pend' if v < 60 else 'bad')
-            s.put(y, ix + 1, f'{n:<7}', s.a('pink'))
+            s.put(y, ix + 1, f'{T(n):<7}'[:7], s.a('pink'))
             s.bar(y, ix + 8, v, bw, col)
             s.put(y, ix + 9 + bw, f'{v:3d}%', s.a(col))
             y += 1
@@ -462,7 +462,7 @@ class UI:
         off = 0
         s.scr.timeout(3000)
         while True:
-            rect, (iy, ix, ih, iw) = s.bigBox('pienChat - full log', 'Up/Down PgUp/PgDn Home/End wheel  Esc close')
+            rect, (iy, ix, ih, iw) = s.bigBox(T('chat.title'), T('chat.foot'))
             off, total = s.renderChat(iy, ix, ih, iw, off)
             s.scr.refresh()
             k = s.key()
@@ -496,26 +496,26 @@ class UI:
         while True:
             items = sorted(s.pend.items(), key=lambda tw: (s.cats.index(tw[0].cat), tw[0].name))
             if not items:
-                s.say('P-chan', 'queue is empty (^_^)')
+                s.say('P-chan', T('queue.empty'))
                 return None
             sel = max(0, min(sel, len(items) - 1))
-            rect, (iy, ix, ih, iw) = s.bigBox(f'queue - {len(items)} change(s)', 'Space/Del unqueue  C clear  G go  Esc close')
+            rect, (iy, ix, ih, iw) = s.bigBox(T('queue.title', n=len(items)), T('queue.foot'))
             rows = ih - 4
             top = max(0, min(top, sel, len(items) - rows))
             if sel >= top + rows:
                 top = sel - rows + 1
             nOn = sum(1 for _, w in items if w)
-            s.put(iy, ix + 2, f'+{nOn} to apply', s.a('on'))
-            s.put(iy, ix + 18, f'-{len(items) - nOn} to revert', s.a('bad' if len(items) - nOn else 'dim'))
+            s.put(iy, ix + 2, T('count.apply', n=nOn), s.a('on'))
+            s.put(iy, ix + 18, T('count.revert', n=len(items) - nOn), s.a('bad' if len(items) - nOn else 'dim'))
             for r in range(rows):
                 i = top + r
                 if i >= len(items):
                     break
                 t, w = items[i]
-                line = f" {'+' if w else '-'} {t.name}".ljust(iw - 26) + f'[{t.cat}]'
+                line = f" {'+' if w else '-'} {t.label}".ljust(iw - 26) + f'[{catName(t.cat)}]'
                 s.put(iy + 2 + r, ix + 1, line[:iw - 2].ljust(iw - 2), s.a('sel') if i == sel else s.a('on' if w else 'bad'))
                 s.dhit.append((iy + 2 + r, ix + 1, 1, iw - 2, ('line', i)))
-            labs = ['[ Unqueue ]', '[ Clear all ]', '[ Go! ]', '[ Close ]']
+            labs = T('queue.btns')
             bx = ix + (iw - sum(len(l) + 2 for l in labs) + 2) // 2
             for i, l in enumerate(labs):
                 s.put(iy + ih - 1, bx, l, s.a('btnAct' if i == 2 else 'btn'))
@@ -561,12 +561,12 @@ class UI:
                 return 'go'
             if act == 'clear':
                 s.pend.clear()
-                s.say('P-chan', 'queue cleared')
+                s.say('P-chan', T('say.queueCleared'))
                 return None
             if act == 'del':
                 t = items[sel][0]
                 s.pend.pop(t, None)
-                s.say('P-chan', f'unqueued {t.name}')
+                s.say('P-chan', T('say.unqueued', name=t.label))
 
     def drawTask(s, H, W):
         y = H - 1
@@ -580,11 +580,11 @@ class UI:
             s.zone(y, x, 1, len(tab), 'tab', n)
             x += len(tab) + 1
         if s.pend:
-            s.put(y, x + 1, f' {len(s.pend)} queued ', s.a('clock'))
-        right = f" {'admin' if ADMIN else 'read-only'} | {MODE} | {time.strftime('%H:%M')} "
+            s.put(y, x + 1, f" {T('go.queued', n=len(s.pend))} ", s.a('clock'))
+        right = f" {T('task.admin' if ADMIN else 'task.ro')} | {MODE} | {time.strftime('%H:%M')} "
         s.put(y, max(x, W - len(right) - 1), right, s.a('clock'))
         if DRY:
-            s.put(y, max(x, W - len(right) - 12), ' DRY RUN ', s.a('fill_bad') or curses.A_REVERSE)
+            s.put(y, max(x, W - len(right) - 12), f" {T('dry')} ", s.a('fill_bad') or curses.A_REVERSE)
 
     def draw(s, paint=True, flush=True):
         sc = s.scr
@@ -593,7 +593,7 @@ class UI:
         s.icons = mascotMode(s.mmode) == 'sixel'
         H, W = sc.getmaxyx()
         if H < 16 or W < 60:
-            s.put(0, 0, 'window too small, Ame... need 60x16 (;_;)', s.a('pink'))
+            s.put(0, 0, T('small'), s.a('pink'))
             sc.refresh()
             return
         for y in range(H - 1):
@@ -603,11 +603,11 @@ class UI:
         s.mrect = None
         for n in [n for n in s.WINS if n in rects and n != s.focus] + ([s.focus] if s.focus in rects else []):
             y, x, h, w = rects[n]
-            title = s.TITLES[n] + (' [DRY RUN]' if n == 'tweaks' and DRY else '') + (f' - {len(s.pend)} queued' if n == 'tweaks' and s.pend else '')
+            title = s.TITLES[n] + (f" [{T('dry')}]" if n == 'tweaks' and DRY else '') + (f" - {T('go.queued', n=len(s.pend))}" if n == 'tweaks' and s.pend else '')
             s.zone(y, x, h, w, 'focus', n)
             foot = s.FOOTS[n]
             if n == 'stats' and s.mascot.credit and mascotMode(s.mmode) != 'off':
-                foot = 'art: ' + s.mascot.credit[0]
+                foot = T('art', who=s.mascot.credit[0])
             inner = s.frame(y, x, h, w, title, n == s.focus, foot)
             s.zone(y, x + w - 3, 1, 3, 'close', n)
             getattr(s, 'draw' + n.capitalize())(*inner)
@@ -670,11 +670,12 @@ class UI:
                     out.append(s.mascot.render(mascotMode(s.mmode), y, x, w, h))
                 except Exception as e:
                     s.mrect = None
-                    s.say('P-chan', f'mascot broke: {e} (;_;)', 'bad')
+                    s.say('P-chan', T('say.mascotBroke', e=e), 'bad')
         if out:
             conWrite(''.join(out))
 
-    def dialog(s, lines, title, buttons=('OK',), sel=0, prog=None, hl=-1, at=None, lineZones=False):
+    def dialog(s, lines, title, buttons=None, sel=0, prog=None, hl=-1, at=None, lineZones=False):
+        buttons = (T('btn.ok'),) if buttons is None else buttons
         s.draw(paint=False, flush=False)
         s.dhit = []
         H, W = s.scr.getmaxyx()
@@ -685,7 +686,7 @@ class UI:
         iy, ix, ih, iw = s.frame(y0, x0, h, w, title, True)
         s.dhit.append((y0, x0, h, w, ('dialog',)))
         avail = ih - 2 - (2 if buttons else 0) - (2 if prog is not None else 0)
-        shown = lines if len(lines) <= avail else lines[:max(0, avail - 1)] + [f'... and {len(lines) - avail + 1} more']
+        shown = lines if len(lines) <= avail else lines[:max(0, avail - 1)] + [T('more', n=len(lines) - avail + 1)]
         for i, l in enumerate(shown):
             s.put(iy + 1 + i, ix + 1, (' ' + l).ljust(iw - 2) if i == hl else ' ' + l, s.a('sel') if i == hl else s.a('text'), iw - 2)
             if lineZones:
@@ -732,7 +733,7 @@ class UI:
         sel = 0
         s.scr.timeout(3000)
         while True:
-            s.dialog(lines, title, ('Yes', 'No'), sel)
+            s.dialog(lines, title, (T('btn.yes'), T('btn.no')), sel)
             k = s.key()
             if k == curses.KEY_MOUSE:
                 act = s.dlgClick()
@@ -751,9 +752,9 @@ class UI:
         href = url if url.startswith('http') else ('mailto:' + url if '@' in url else 'https://' + url)
         try:
             subprocess.Popen(['explorer.exe', href], creationflags=0x08000000)
-            s.say('P-chan', f'opening {href}')
+            s.say('P-chan', T('say.opening', href=href))
         except OSError as e:
-            s.say('P-chan', f'cannot open {href}: {e}', 'bad')
+            s.say('P-chan', T('say.cannotOpen', href=href, e=e), 'bad')
 
     def wait(s, lines, title):
         s.scr.timeout(3000)
@@ -845,7 +846,7 @@ class UI:
             y0, x0 = (H - h) // 2, (W - w) // 2
             s.overlay(y0, x0, h, w)
             iy, ix, ih, iw = s.frame(y0, x0, h, w, f"apply {len(lst)} change(s)?{' [DRY RUN]' if DRY else ''}", True)
-            s.put(iy + 1, ix + 2, f'+{nOn} to apply', s.a('on'))
+            s.put(iy + 1, ix + 2, T('count.apply', n=nOn), s.a('on'))
             s.put(iy + 1, ix + 18, f'-{len(lst) - nOn} to revert', s.a('bad' if len(lst) - nOn else 'dim'))
             s.put(iy + 1, ix + 36, f'{nRb} want a reboot', s.a('pend' if nRb else 'dim'))
             s.put(iy + 2, ix + 2, f'{nOne} of them are one-way, no undo' if nOne else 'everything here can be undone', s.a('bad' if nOne else 'dim'), iw - 4)
@@ -1022,7 +1023,7 @@ class UI:
                 y += 1
                 s.put(y, rx, line, s.a('dim'), rw)
             y += 2
-            s.put(y, rx, f'+{nOn} to apply', s.a('on'))
+            s.put(y, rx, T('count.apply', n=nOn), s.a('on'))
             s.put(y, rx + 16, f'-{len(q) - nOn} to revert', s.a('bad' if len(q) - nOn else 'dim'))
             s.put(y, rx + 34, f'{nOne} one-way', s.a('bad' if nOne else 'dim'))
             y += 1
@@ -1343,7 +1344,7 @@ class UI:
                 s.recommend(s.cats)
             elif k in ('u', 'U', 'г', 'Г'):
                 s.pend.clear()
-                s.say('P-chan', 'queue cleared')
+                s.say('P-chan', T('say.queueCleared'))
             elif k in ('r', 'R', 'к', 'К'):
                 s.rescan()
             elif k == '?':
