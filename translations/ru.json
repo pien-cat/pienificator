@@ -232,7 +232,11 @@
   "note.rpFail": "точку восстановления создать не вышло: {e}",
   "note.reinstalled": "переустановлено из Microsoft Store ({pid})",
   "err.storePage": "winget его не отдаёт (Store id {pid}), открываю его страницу в Store: установи оттуда и нажми R",
-  "err.notInStore": "этого нет в Microsoft Store, останется удалённым"
+  "err.notInStore": "этого нет в Microsoft Store, останется удалённым",
+  "sec.cleaning": "чистка",
+  "sec.addons": "аддоны",
+  "winget.desc": "Ставится через winget, откат удаляет (нужен интернет).",
+  "say.group": "{name} уже установлен - сначала удали его, они дерутся за одно и то же"
  },
  "boot": {
   "title": "Pienify! ~ pien (;_;)",
@@ -271,7 +275,9 @@
   "Disk": "Диск",
   "Components": "Компоненты",
   "Misc": "Разное",
-  "Pienify!": "Pienify!"
+  "Pienify!": "Pienify!",
+  "Tools": "Инструменты",
+  "Start menu": "Меню Пуск"
  },
  "templates": {
   "Recommended": {
@@ -726,6 +732,22 @@
   "Pienify!/Start menu shortcut": {
    "name": "Ярлык в Пуске",
    "desc": "Pienify! в Пуске."
+  },
+  "Tools/PowerShell 7": {
+   "name": "PowerShell 7",
+   "desc": "Современный PowerShell (pwsh) рядом со встроенным 5.1, который остаётся."
+  },
+  "Tools/PowerToys": {
+   "name": "PowerToys",
+   "desc": "Набор утилит Microsoft: FancyZones, PowerToys Run, пипетка, поверх всех окон, переназначение клавиш и другое."
+  },
+  "Start menu/StartAllBack": {
+   "name": "StartAllBack",
+   "desc": "Пуск, панель задач и Проводник как в Windows 7/10 для Windows 11. Платный: пробный период, потом нужна лицензия. Ставь это или Open-Shell, не оба."
+  },
+  "Start menu/Open-Shell": {
+   "name": "Open-Shell",
+   "desc": "Бесплатный классический Пуск с открытым кодом (наследник Classic Shell). Ставь это или StartAllBack, не оба."
   }
  }
 }

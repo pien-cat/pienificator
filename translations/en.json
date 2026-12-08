@@ -232,7 +232,11 @@
   "note.rpFail": "restore point failed: {e}",
   "note.reinstalled": "reinstalled from Microsoft Store ({pid})",
   "err.storePage": "winget does not offer it (Store id {pid}), opened its Store page: install it there, then press R",
-  "err.notInStore": "not in Microsoft Store, it stays removed"
+  "err.notInStore": "not in Microsoft Store, it stays removed",
+  "sec.cleaning": "cleaning",
+  "sec.addons": "addons",
+  "winget.desc": "Installed with winget, undo uninstalls it (internet needed).",
+  "say.group": "{name} is already installed - remove it first, they fight over the same thing"
  },
  "boot": {
   "title": "Pienify! ~ pien (;_;)",
@@ -271,7 +275,9 @@
   "Disk": "Disk",
   "Components": "Components",
   "Misc": "Misc",
-  "Pienify!": "Pienify!"
+  "Pienify!": "Pienify!",
+  "Tools": "Tools",
+  "Start menu": "Start menu"
  },
  "templates": {
   "Recommended": {
@@ -726,6 +732,22 @@
   "Pienify!/Start menu shortcut": {
    "name": "Start menu shortcut",
    "desc": "Pienify! in Start."
+  },
+  "Tools/PowerShell 7": {
+   "name": "PowerShell 7",
+   "desc": "Modern PowerShell (pwsh) next to the built-in 5.1, which stays."
+  },
+  "Tools/PowerToys": {
+   "name": "PowerToys",
+   "desc": "Microsoft power-user tools: FancyZones, PowerToys Run, Color Picker, Always on Top, Keyboard Manager and more."
+  },
+  "Start menu/StartAllBack": {
+   "name": "StartAllBack",
+   "desc": "Windows 7/10-style Start menu, taskbar and Explorer for Windows 11. Paid: free trial, then it needs a license. Pick this or Open-Shell, not both."
+  },
+  "Start menu/Open-Shell": {
+   "name": "Open-Shell",
+   "desc": "Free open-source classic Start menu (the Classic Shell successor). Pick this or StartAllBack, not both."
   }
  }
 }
