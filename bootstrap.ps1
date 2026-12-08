@@ -56,6 +56,20 @@ if (-not $dryRun -and -not $noElevate -and -not $me.IsInRole([Security.Principal
 }
 
 function say($t, $c = 'Gray') { Write-Host $t -ForegroundColor $c }
+$langs = @()
+try {
+    $code = $env:PIEN_LANG
+    $cf = Join-Path $homeDir 'config.json'
+    if (-not $code -and (Test-Path $cf)) { $code = (Get-Content $cf -Raw | ConvertFrom-Json).lang }
+    foreach ($c in @($code, 'en')) {
+        $f = Join-Path $PSScriptRoot "translations\$c.json"
+        if ($c -and (Test-Path $f)) { $langs += , (Get-Content $f -Raw -Encoding UTF8 | ConvertFrom-Json) }
+    }
+} catch {}
+function tr($k) {
+    foreach ($l in $langs) { $v = $l.boot.$k; if ($null -ne $v) { return $v } }
+    return $k
+}
 
 $esc = [char]27
 function osc($s) { "$esc]$s$esc\" }
@@ -78,7 +92,7 @@ function theme {
     try {
         $Host.UI.RawUI.BackgroundColor = 'Black'
         $Host.UI.RawUI.ForegroundColor = 'Gray'
-        $Host.UI.RawUI.WindowTitle = 'Pienify! ~ pien (;_;)'
+        $Host.UI.RawUI.WindowTitle = tr 'title'
     } catch {}
     Clear-Host
 }
@@ -105,7 +119,7 @@ function ask($q) {
     $r = Read-Host "$q [Y/n]"
     return ($r -eq '' -or $r -match '^[yY]')
 }
-function pause2 { if (-not $yes) { Read-Host 'Enter' | Out-Null } }
+function pause2 { if (-not $yes) { Read-Host (tr 'enter') | Out-Null } }
 
 $appDir = Join-Path $homeDir 'app'
 $rtDir = Join-Path $homeDir 'runtime'
@@ -116,8 +130,8 @@ if ($uninstall) {
     if ($p) { [Environment]::SetEnvironmentVariable('Path', (($p -split ';') | Where-Object { $_ -and $_ -ne $appDir }) -join ';', 'User') }
     Remove-Item $lnk -Force -ErrorAction SilentlyContinue
     if (Test-Path $homeDir) { Remove-Item $homeDir -Recurse -Force }
-    say "Pienify! removed: $homeDir, PATH entry, Start menu shortcut" Green
-    Read-Host 'Enter'
+    say ((tr 'removed') -f $homeDir) Green
+    Read-Host (tr 'enter')
     exit
 }
 
@@ -131,15 +145,15 @@ $total = [math]::Round(($sys.Used + $sys.Free) / 1GB, 1)
 if (-not $themed) { Clear-Host }
 banner
 say ''
-say '  ~ your windows is way too needy ~  pien (;_;)' Magenta
-say '  hi Ame. let me look at you first...' DarkGray
+say (tr 'tagline') Magenta
+say (tr 'hello') DarkGray
 say ''
-say ("  {0} {1} {2}  build {3}.{4}" -f $winName, $cv.EditionID, $cv.DisplayVersion, $cv.CurrentBuild, $cv.UBR)
-say ("  {0} {1} / {2} GB free    RAM: {3} GB" -f $env:SystemDrive, $free, $total, $ram)
+say ((tr 'build') -f $winName, $cv.EditionID, $cv.DisplayVersion, $cv.CurrentBuild, $cv.UBR)
+say ((tr 'disk') -f $env:SystemDrive, $free, $total, $ram)
 function verOf($dir) { $f = Join-Path $dir 'VERSION'; if (Test-Path $f) { (Get-Content $f -Raw).Trim() } else { '0.0.0' } }
 function newer($a, $b) { try { return [version]$a -gt [version]$b } catch { return $false } }
 $srcVer = verOf $PSScriptRoot
-say "  Pienify! v$srcVer" DarkGray
+say ((tr 'version') -f $srcVer) DarkGray
 say ''
 
 function verify($file, $sha) {
@@ -151,9 +165,9 @@ function installRuntime($dst) {
     New-Item -ItemType Directory -Force $dl | Out-Null
     try {
         $pz = Join-Path $dl 'python.zip'; $wz = Join-Path $dl 'wc.zip'
-        say "  downloading python $pyVer ..."
+        say ((tr 'dlPython') -f $pyVer)
         Invoke-WebRequest $pyUrl -OutFile $pz -UseBasicParsing; verify $pz $pySha
-        say "  downloading windows-curses $wcVer ..."
+        say ((tr 'dlCurses') -f $wcVer)
         Invoke-WebRequest $wcUrl -OutFile $wz -UseBasicParsing; verify $wz $wcSha
         $stage = "$dst.new"
         if (Test-Path $stage) { Remove-Item $stage -Recurse -Force }
@@ -168,7 +182,7 @@ function installRuntime($dst) {
         Set-Content (Join-Path $stage '.pienify-runtime') $rtTag -Encoding ascii
         if (Test-Path $dst) { Remove-Item $dst -Recurse -Force }
         Move-Item $stage $dst
-        say "  runtime ready: $dst" Green
+        say ((tr 'rtReady') -f $dst) Green
     } finally { Remove-Item $dl -Recurse -Force -ErrorAction SilentlyContinue }
 }
 
@@ -177,7 +191,7 @@ function installUpdate($m) {
     New-Item -ItemType Directory -Force $dl | Out-Null
     try {
         $z = Join-Path $dl 'app.zip'
-        say "  downloading Pienify! $($m.version) ..."
+        say ((tr 'dlUpdate') -f $m.version)
         Invoke-WebRequest $m.zip -OutFile $z -UseBasicParsing
         if (-not $m.sha256) { throw 'update manifest has no sha256' }
         verify $z "$($m.sha256)".ToLower()
@@ -192,7 +206,7 @@ function installUpdate($m) {
         Set-Location $dl
         Get-ChildItem $appDir -Force | Remove-Item -Recurse -Force
         Copy-Item (Join-Path $stage '*') $appDir -Recurse -Force
-        say "  updated to $($m.version)" Green
+        say ((tr 'updated') -f $m.version) Green
     } finally {
         Set-Location ([IO.Path]::GetTempPath())
         Remove-Item $dl -Recurse -Force -ErrorAction SilentlyContinue
@@ -206,9 +220,9 @@ $tmpRoot = $null
 
 try {
     if (-not $installed) {
-        say '  I need a tiny runtime to draw my UI (Python + curses).' Magenta
-        say "  install it for keeps, or download it to temp every single time like a menhera?" DarkGray
-        if (-not $temp -and (ask "  Install Python $pyVer + curses (~13 MB download, ~45 MB on disk) to `"$homeDir`"?")) {
+        say (tr 'needRt') Magenta
+        say (tr 'keepOrTemp') DarkGray
+        if (-not $temp -and (ask ((tr 'askRt') -f $pyVer, $homeDir))) {
             New-Item -ItemType Directory -Force $homeDir | Out-Null
             installRuntime $rtDir
         } else {
@@ -224,11 +238,11 @@ try {
         $m = $null
         try { $m = Invoke-RestMethod $updateUrl -TimeoutSec 3 -UseBasicParsing } catch {}
         if ($m -and $m.version -and $m.zip -and (newer "$($m.version)" $srcVer)) {
-            say "  new version! $srcVer -> $($m.version)" Magenta
+            say ((tr 'newVer') -f $srcVer, $m.version) Magenta
             if ($m.notes) { say "  $($m.notes)" DarkGray }
             $ok = $false
-            if (ask '  download and install it now?') {
-                try { installUpdate $m; $ok = $true } catch { say "  update failed, staying on $srcVer`: $_" Red }
+            if (ask (tr 'askUpdate')) {
+                try { installUpdate $m; $ok = $true } catch { say ((tr 'updFail') -f $srcVer, $_) Red }
             }
             if ($ok) {
                 $na = @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', (Join-Path $appDir 'bootstrap.ps1'), '-homeDir', $homeDir, '-fresh', '-noUpdate', '-noElevate', '-updateUrl', $updateUrl)
@@ -242,7 +256,7 @@ try {
     if ($PSScriptRoot -ne $appDir) {
         $oldVer = verOf $appDir
         if ($mode -eq 'persistent' -and (Test-Path (Join-Path $appDir 'pien.py')) -and $oldVer -ne $srcVer) {
-            say "  app $oldVer -> $srcVer (from $PSScriptRoot)" Magenta
+            say ((tr 'appUpd') -f $oldVer, $srcVer, $PSScriptRoot) Magenta
         }
         if (Test-Path $appDir) { Get-ChildItem $appDir -Force | Remove-Item -Recurse -Force }
         New-Item -ItemType Directory -Force $appDir | Out-Null
@@ -258,7 +272,7 @@ try {
     & $py @pa
     if ($list) { pause2 }
 } catch {
-    say "  ERROR: $_" Red
+    say ((tr 'error') -f $_) Red
     pause2
 } finally {
     if ($tmpRoot) { Remove-Item $tmpRoot -Recurse -Force -ErrorAction SilentlyContinue }
