@@ -2,7 +2,7 @@
   "cat": "Start menu",
   "section": "addons",
   "tweaks": [
-    {"type": "winget", "name": "StartAllBack", "id": "StartIsBack.StartAllBack", "match": "^StartAllBack", "rec": false, "group": "start-menu"},
-    {"type": "winget", "name": "Open-Shell", "id": "Open-Shell.Open-Shell-Menu", "match": "^Open-Shell", "rec": false, "group": "start-menu", "exe": "%ProgramFiles%\\Open-Shell\\StartMenu.exe"}
+    {"type": "winget", "name": "StartAllBack", "icon": "app-startallback", "id": "StartIsBack.StartAllBack", "match": "^StartAllBack", "rec": false, "group": "start-menu"},
+    {"type": "winget", "name": "Open-Shell", "icon": "app-openshell", "id": "Open-Shell.Open-Shell-Menu", "match": "^Open-Shell", "rec": false, "group": "start-menu", "exe": "%ProgramFiles%\\Open-Shell\\StartMenu.exe"}
   ]
 }

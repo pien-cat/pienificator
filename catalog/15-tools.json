@@ -2,7 +2,7 @@
   "cat": "Tools",
   "section": "addons",
   "tweaks": [
-    {"type": "winget", "name": "PowerShell 7", "id": "Microsoft.PowerShell", "match": "^PowerShell 7", "rec": false, "exe": "%ProgramFiles%\\PowerShell\\7\\pwsh.exe"},
-    {"type": "winget", "name": "PowerToys", "id": "Microsoft.PowerToys", "match": "^PowerToys", "rec": false, "exe": "%ProgramFiles%\\PowerToys\\PowerToys.exe"}
+    {"type": "winget", "name": "PowerShell 7", "icon": "app-pwsh", "id": "Microsoft.PowerShell", "match": "^PowerShell 7", "rec": false, "exe": "%ProgramFiles%\\PowerShell\\7\\pwsh.exe"},
+    {"type": "winget", "name": "PowerToys", "icon": "app-powertoys", "id": "Microsoft.PowerToys", "match": "^PowerToys", "rec": false, "exe": "%ProgramFiles%\\PowerToys\\PowerToys.exe"}
   ]
 }
