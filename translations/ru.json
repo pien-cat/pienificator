@@ -1,4 +1,8 @@
 {
+ "meta": {
+  "name": "Русский",
+  "pick": "выбери язык"
+ },
  "ui": {
   "title.tweaks": "Tweaks.exe",
   "title.stats": "stats.exe",
