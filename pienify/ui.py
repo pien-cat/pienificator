@@ -1182,7 +1182,7 @@ class UI:
                     msg = T('tpl.delFailed', e=e)
 
     def help(s):
-        s.wait(T('help'), T('help.title'))
+        s.textView(T('help.title'), T('credits.foot'), [T('guide.head'), ''] + T('help'), s.guide)
 
     def details(s, t):
         H, W = s.scr.getmaxyx()
