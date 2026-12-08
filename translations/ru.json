@@ -529,6 +529,58 @@
   "Search/Search as icon": {
    "name": "Поиск значком",
    "desc": "Поиск на панели задач сжимается до значка."
+  },
+  "Shell 10-style/Start on the left": {
+   "name": "Пуск слева",
+   "desc": "Значки на панели задач выровнены по левому краю."
+  },
+  "Shell 10-style/Classic context menu": {
+   "name": "Классическое контекстное меню",
+   "desc": "Полное меню правой кнопки без «Показать дополнительные параметры»."
+  },
+  "Shell 10-style/Show file extensions": {
+   "name": "Показывать расширения файлов",
+   "desc": "Потому что .pdf.exe - это реальность."
+  },
+  "Shell 10-style/Explorer opens This PC": {
+   "name": "Проводник открывает «Этот компьютер»",
+   "desc": "Вместо «Главной» с «рекомендуемыми» файлами."
+  },
+  "Shell 10-style/No Chat / Teams button": {
+   "name": "Без кнопки Чат / Teams",
+   "desc": "Значок чата на панели задач выключен."
+  },
+  "Edge/Edge without junk": {
+   "name": "Edge без мусора",
+   "desc": "Без боковой панели Copilot, покупок, Rewards, первого запуска, рекомендаций и диагностики."
+  },
+  "Edge/Edge not in background": {
+   "name": "Edge не висит в фоне",
+   "desc": "Без ускорения запуска и без работы после закрытия."
+  },
+  "Updates/Block Windows Update (Store-safe)": {
+   "name": "Заблокировать Windows Update (Store живёт)",
+   "desc": "Обновления ОС уходят на мёртвый WSUS на 127.0.0.1, автообновления и ссылка «проверить в интернете» выключены. Microsoft Store продолжает работать. Патчи безопасности прекращаются: тебе решать."
+  },
+  "Updates/No driver updates via WU": {
+   "name": "Без драйверов через WU",
+   "desc": "Драйверы больше никогда не приходят из Windows Update."
+  },
+  "Updates/Update Orchestrator off": {
+   "name": "Выключить Update Orchestrator",
+   "desc": "UsoSvc: планирует проверки, загрузки и перезагрузки."
+  },
+  "Updates/Update Medic off": {
+   "name": "Выключить Update Medic",
+   "desc": "WaaSMedicSvc: та штука, что «чинит» отключённые службы обновлений."
+  },
+  "Updates/No P2P update sharing": {
+   "name": "Без раздачи обновлений P2P",
+   "desc": "Оптимизация доставки: только HTTP, никакой раздачи в локалку и интернет."
+  },
+  "Updates/Clean update download cache": {
+   "name": "Очистить кэш загрузок обновлений",
+   "desc": "Удаляет SoftwareDistribution\\Download. Подготовленные обновления пропадут."
   }
  }
 }
