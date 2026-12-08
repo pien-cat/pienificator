@@ -1391,6 +1391,29 @@ class UI:
             s.burst = 4
         s.setLang(langs[pick][0])
 
+    def waitResize(s):
+        s.tmo(100)
+        for _ in range(15):
+            if s.key() == curses.KEY_RESIZE:
+                break
+
+    @staticmethod
+    def alwaysMax():
+        cfg = loadCfg()
+        return bool(cfg.get('maximized', cfg.get('fullscreen')))
+
+    def saveMax(s, on):
+        if MODE == 'persistent':
+            cfg = loadCfg()
+            cfg['maximized'] = on
+            cfg.pop('fullscreen', None)
+            saveCfg(cfg)
+
+    def goMax(s):
+        if winState() not in (None, 'max', 'full'):
+            maximize()
+            s.waitResize()
+
     def askMaximize(s):
         if winState() in (None, 'max', 'full'):
             return
@@ -1407,22 +1430,27 @@ class UI:
                 act = s.dlgClick()
                 if act and act[0] == 'btn':
                     pick = act[1]
-            elif k in (curses.KEY_LEFT, curses.KEY_RIGHT, '\t'):
-                sel ^= 1
+            elif k == curses.KEY_LEFT:
+                sel = (sel - 1) % 3
+            elif k in (curses.KEY_RIGHT, '\t'):
+                sel = (sel + 1) % 3
             elif k in ('\n', '\r', ' ', curses.KEY_ENTER):
                 pick = sel
             elif k in ('m', 'M', 'ь', 'Ь', 'y', 'Y'):
                 pick = 0
             elif k in ('\x1b', 'c', 'C', 'n', 'N'):
                 pick = 1
+            elif k in ('f', 'F', 'а', 'А'):
+                pick = 2
             if pick == 0:
                 maximize()
-                s.tmo(100)
-                for _ in range(15):
-                    if s.key() == curses.KEY_RESIZE:
-                        break
+                s.waitResize()
                 return
             if pick == 1:
+                return
+            if pick == 2:
+                s.saveMax(True)
+                s.goMax()
                 return
 
     def loop(s):
@@ -1430,7 +1458,10 @@ class UI:
         if s.mrect:
             for dim in (True, False):
                 s.mascot.later(mascotMode(s.mmode), *s.mrect, dim)
-        s.askMaximize()
+        if s.alwaysMax():
+            s.goMax()
+        else:
+            s.askMaximize()
         if not lang.chosen():
             s.pickLang()
         s.rescan()
