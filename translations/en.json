@@ -238,7 +238,9 @@
   "winget.desc": "Installed with winget, undo uninstalls it (internet needed).",
   "say.group": "{name} is already installed - remove it first, they fight over the same thing",
   "say.requires": "{name} first: install it (and reboot if it asks)",
-  "wsl.distro.desc": "Installs it into WSL without a setup window, the first launch asks for a Linux user. Undo runs wsl --unregister: the distro and ALL its files are deleted."
+  "wsl.distro.desc": "Installs it into WSL without a setup window, the first launch asks for a Linux user. Undo runs wsl --unregister: the distro and ALL its files are deleted.",
+  "agent.desc": "Runs at logon from %LOCALAPPDATA%\\pien-usb. Undo stops it, removes autostart and its files.",
+  "err.agentDl": "cannot get the agent: {e}. Put pien-usb.exe into the Pienify! folder and try again"
  },
  "boot": {
   "title": "Pienify! ~ pien (;_;)",
@@ -783,6 +785,14 @@
   },
   "WSL/AlmaLinux-10": {
    "name": "AlmaLinux OS 10"
+  },
+  "WSL/usbipd-win": {
+   "name": "usbipd-win",
+   "desc": "Shares USB devices with WSL (usbipd attach --wsl). Nothing has to be installed inside the distro."
+  },
+  "WSL/USB forward agent": {
+   "name": "USB forward agent",
+   "desc": "Tiny tray app (pien-usb): when WSL is running and you plug in a USB device, it pops up bottom-right and offers to forward it into WSL. \"Always\" remembers the device and forwards it automatically next time."
   }
  }
 }
