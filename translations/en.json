@@ -236,7 +236,9 @@
   "sec.cleaning": "cleaning",
   "sec.addons": "addons",
   "winget.desc": "Installed with winget, undo uninstalls it (internet needed).",
-  "say.group": "{name} is already installed - remove it first, they fight over the same thing"
+  "say.group": "{name} is already installed - remove it first, they fight over the same thing",
+  "say.requires": "{name} first: install it (and reboot if it asks)",
+  "wsl.distro.desc": "Installs it into WSL without a setup window, the first launch asks for a Linux user. Undo runs wsl --unregister: the distro and ALL its files are deleted."
  },
  "boot": {
   "title": "Pienify! ~ pien (;_;)",
@@ -277,7 +279,8 @@
   "Misc": "Misc",
   "Pienify!": "Pienify!",
   "Tools": "Tools",
-  "Start menu": "Start menu"
+  "Start menu": "Start menu",
+  "WSL": "WSL"
  },
  "templates": {
   "Recommended": {
@@ -748,6 +751,38 @@
   "Start menu/Open-Shell": {
    "name": "Open-Shell",
    "desc": "Free open-source classic Start menu (the Classic Shell successor). Pick this or StartAllBack, not both."
+  },
+  "WSL/WSL": {
+   "name": "WSL 2",
+   "desc": "Windows Subsystem for Linux, downloaded from GitHub (--web-download), so it works with Windows Update blocked. Needs a reboot before distros can be installed. Undo runs wsl --uninstall: distros stay on disk but cannot start until WSL is back."
+  },
+  "WSL/Hide WSL Settings": {
+   "name": "Hide WSL Settings",
+   "desc": "Takes the WSL Settings shortcut out of Start (into a backup). The app itself ships inside the WSL package and cannot be removed on its own. Undo puts the shortcut back."
+  },
+  "WSL/Ubuntu": {
+   "name": "Ubuntu"
+  },
+  "WSL/Ubuntu-24.04": {
+   "name": "Ubuntu 24.04 LTS"
+  },
+  "WSL/Debian": {
+   "name": "Debian GNU/Linux"
+  },
+  "WSL/kali-linux": {
+   "name": "Kali Linux"
+  },
+  "WSL/archlinux": {
+   "name": "Arch Linux"
+  },
+  "WSL/FedoraLinux-45": {
+   "name": "Fedora Linux 45"
+  },
+  "WSL/openSUSE-Tumbleweed": {
+   "name": "openSUSE Tumbleweed"
+  },
+  "WSL/AlmaLinux-10": {
+   "name": "AlmaLinux OS 10"
   }
  }
 }

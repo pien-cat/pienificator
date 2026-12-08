@@ -236,7 +236,9 @@
   "sec.cleaning": "чистка",
   "sec.addons": "аддоны",
   "winget.desc": "Ставится через winget, откат удаляет (нужен интернет).",
-  "say.group": "{name} уже установлен - сначала удали его, они дерутся за одно и то же"
+  "say.group": "{name} уже установлен - сначала удали его, они дерутся за одно и то же",
+  "say.requires": "сначала {name}: поставь его (и перезагрузись, если попросит)",
+  "wsl.distro.desc": "Ставится в WSL без окна настройки, при первом запуске спросит Linux-пользователя. Откат делает wsl --unregister: дистрибутив и ВСЕ его файлы удаляются."
  },
  "boot": {
   "title": "Pienify! ~ pien (;_;)",
@@ -277,7 +279,8 @@
   "Misc": "Разное",
   "Pienify!": "Pienify!",
   "Tools": "Инструменты",
-  "Start menu": "Меню Пуск"
+  "Start menu": "Меню Пуск",
+  "WSL": "WSL"
  },
  "templates": {
   "Recommended": {
@@ -748,6 +751,38 @@
   "Start menu/Open-Shell": {
    "name": "Open-Shell",
    "desc": "Бесплатный классический Пуск с открытым кодом (наследник Classic Shell). Ставь это или StartAllBack, не оба."
+  },
+  "WSL/WSL": {
+   "name": "WSL 2",
+   "desc": "Подсистема Windows для Linux, качается с GitHub (--web-download), поэтому работает и с заблокированным Windows Update. Перед установкой дистрибутивов нужна перезагрузка. Откат делает wsl --uninstall: дистрибутивы остаются на диске, но не запустятся, пока WSL не вернёшь."
+  },
+  "WSL/Hide WSL Settings": {
+   "name": "Спрятать WSL Settings",
+   "desc": "Убирает ярлык WSL Settings из Пуска (в бэкап). Само приложение входит в пакет WSL и отдельно не удаляется. Откат возвращает ярлык."
+  },
+  "WSL/Ubuntu": {
+   "name": "Ubuntu"
+  },
+  "WSL/Ubuntu-24.04": {
+   "name": "Ubuntu 24.04 LTS"
+  },
+  "WSL/Debian": {
+   "name": "Debian GNU/Linux"
+  },
+  "WSL/kali-linux": {
+   "name": "Kali Linux"
+  },
+  "WSL/archlinux": {
+   "name": "Arch Linux"
+  },
+  "WSL/FedoraLinux-45": {
+   "name": "Fedora Linux 45"
+  },
+  "WSL/openSUSE-Tumbleweed": {
+   "name": "openSUSE Tumbleweed"
+  },
+  "WSL/AlmaLinux-10": {
+   "name": "AlmaLinux OS 10"
   }
  }
 }
