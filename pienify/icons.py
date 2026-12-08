@@ -1,7 +1,7 @@
 import ctypes, json, os, re, tempfile, threading, urllib.parse, urllib.request
 from ctypes import wintypes
 from .config import HOME, MODE
-from .images import iconBase, pngLoad, pngSave, slug
+from .images import pngLoad, pngSave, slug
 from .sysutil import P
 
 ASSETS = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'assets', 'icons')
@@ -108,7 +108,7 @@ def loadFirst(paths):
 
 def catIcon(cat):
     s = slug(cat)
-    return loadFirst([os.path.join(USER, s + '.png'), os.path.join(ASSETS, s + '.png')]) or iconBase(cat)
+    return loadFirst([os.path.join(USER, s + '.png'), os.path.join(ASSETS, s + '.png')])
 
 
 class ICONINFO(ctypes.Structure):

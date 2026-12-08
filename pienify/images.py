@@ -90,25 +90,6 @@ CATWORK = ['..k..........k..', '.kpk........kpk.', '.kppk......kppk.', '.kwwwkkk
            '.kwwwwwwwwwwwwk.', '..kwwwwwwwwwwk..', '...kkkkkkkkkk...', '................']
 
 
-ICONPAL = dict(CATPAL, y=(255, 224, 138, 255), g=(166, 255, 207, 255), r=(255, 92, 138, 255), l=(180, 167, 255, 255))
-ICONS = {
-    'Apps': ['..........', '.mmm..ccc.', '.mmm..ccc.', '.mmm..ccc.', '..........', '.yyy..ggg.', '.yyy..ggg.', '.yyy..ggg.', '..........', '..........'],
-    'Copilot & AI': ['....l.....', '....l.....', '...lll....', '..lllll...', 'lllllllll.', '..lllll...', '...lll....', '....l...w.', '....l..www', '........w.'],
-    'Telemetry': ['..........', '..........', '...llll...', '.llwwwwll.', 'lwwwmmwwwl', 'lwwwmmwwwl', '.llwwwwll.', '...llll...', '..........', '..........'],
-    'Ads & nags': ['....y.....', '...yyy....', '..yyyyy...', '..yyyyy...', '..yyyyy...', '.yyyyyyy..', 'yyyyyyyyy.', '..........', '....m.....', '..........'],
-    'Search': ['..wwww....', '.w....w...', 'w..cc..w..', 'w.c....w..', 'w......w..', '.w....w...', '..wwwwmm..', '.......mm.', '........mm', '..........'],
-    'Shell 10-style': ['..........', '.wwwwwwww.', '.wmmmmmmw.', '.wwwwwwww.', '.w......w.', '.w......w.', '.w......w.', '.wwwwwwww.', '..........', '..........'],
-    'Edge': ['...cccc...', '.cc.cc.cc.', 'c..c..c..c', 'cccccccccc', 'c..c..c..c', 'c..c..c..c', 'cccccccccc', 'c..c..c..c', '.cc.cc.cc.', '...cccc...'],
-    'Updates': ['....g.....', '....g.....', '....g.....', '..g.g.g...', '...ggg....', '....g.....', '..........', 'gg......gg', 'gggggggggg', '..........'],
-    'Services': ['....yy....', '.y.yyyy.y.', '..yyyyyy..', '.yyy..yyy.', 'yyy....yyy', 'yyy....yyy', '.yyy..yyy.', '..yyyyyy..', '.y.yyyy.y.', '....yy....'],
-    'Security': ['.llllllll.', '.l......l.', '.l....g.l.', '.l...g..l.', '.lg.g...l.', '.l.g....l.', '..l....l..', '...l..l...', '....ll....', '..........'],
-    'Disk': ['..........', '..........', '.wwwwwwww.', '.w......w.', '.w......w.', '.wwwwwwww.', '.w....g.w.', '.wwwwwwww.', '..........', '..........'],
-    'Components': ['..........', '..yyyyyy..', '.yyyyyyyy.', 'yyyyyyyyyy', 'y...ww...y', 'y...ww...y', 'y........y', 'yyyyyyyyyy', '..........', '..........'],
-    'Misc': ['..........', '..........', '..........', '..........', '.mm.cc.yy.', '.mm.cc.yy.', '..........', '..........', '..........', '..........'],
-    'Pienify!': ['.w......w.', '.ww....ww.', '.wwwwwwww.', 'wwbwwwwbww', 'wbbwwwwbbw', 'wcwwwwwwcw', 'wcwwmmwwcw', '.wwwwwwww.', '..wwwwww..', '..........'],
-}
-
-
 def shade(img, k=0.25, bg=(26, 16, 37)):
     w, h, px = img
     return w, h, [(int(bg[0] + (r - bg[0]) * k), int(bg[1] + (g - bg[1]) * k), int(bg[2] + (b - bg[2]) * k), a) for r, g, b, a in px]
@@ -124,13 +105,6 @@ def onBg(img, W, H, bg=(26, 16, 37)):
             if a:
                 out[(oy + y) * W + ox + x] = ((r * a + bg[0] * (255 - a)) // 255, (g * a + bg[1] * (255 - a)) // 255, (b * a + bg[2] * (255 - a)) // 255, 255)
     return W, H, out
-
-
-def iconBase(cat):
-    rows = ICONS.get(cat)
-    if not rows:
-        return None
-    return len(rows[0]), len(rows), [ICONPAL[c] for row in rows for c in row]
 
 
 def scaleNearest(img, k):
