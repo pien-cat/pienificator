@@ -1,5 +1,6 @@
 import json, os, time, urllib.parse, urllib.request
 from .config import HOME
+from .lang import T
 from .sysutil import HKCU, HKLM, P, ps, regDel, regRaw, regSet, run
 
 JPATH = os.path.join(HOME, 'journal.json')
@@ -77,7 +78,7 @@ def restorePoint():
     rc, o, e = ps("Set-ItemProperty 'HKLM:\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\SystemRestore' SystemRestorePointCreationFrequency 0 -Type DWord\n"
                   "Enable-ComputerRestore -Drive \"$env:SystemDrive\\\" -ErrorAction SilentlyContinue\n"
                   "Checkpoint-Computer -Description 'Pienify!' -RestorePointType MODIFY_SETTINGS -ErrorAction Stop", 600)
-    return 'restore point created' if rc == 0 else 'restore point failed: ' + ((e or o).strip().splitlines() or ['?'])[-1][:100]
+    return T('note.rp') if rc == 0 else T('note.rpFail', e=((e or o).strip().splitlines() or ['?'])[-1][:100])
 
 
 def storeId(pfn):
@@ -108,7 +109,7 @@ def storeInstall(pfns):
                         '--accept-source-agreements', '--disable-interactivity', '--silent'], 1800)
         out = (o + e).lower()
         if rc == 0 or 'already installed' in out:
-            return f'reinstalled from Microsoft Store ({pid})'
+            return T('note.reinstalled', pid=pid)
         if 'no package found' in out:
             page = page or pid
             continue
@@ -118,5 +119,5 @@ def storeInstall(pfns):
             os.startfile(f'ms-windows-store://pdp/?ProductId={page}')
         except OSError:
             pass
-        raise RuntimeError(f'winget does not offer it (Store id {page}), opened its Store page: install it there, then press R')
-    raise RuntimeError('not in Microsoft Store, it stays removed')
+        raise RuntimeError(T('err.storePage', pid=page))
+    raise RuntimeError(T('err.notInStore'))
