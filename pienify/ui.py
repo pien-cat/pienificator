@@ -177,8 +177,8 @@ class UI:
         return None
 
     def startMenu(s):
-        acts = list(zip(T('menu'), [s.apply, lambda: s.queueView() == 'go' and s.apply(), s.templates, s.chatView, lambda: s.recommend(s.cats),
-                                    lambda: s.selectAll(s.cats), lambda: (s.pend.clear(), s.say('P-chan', T('say.queueCleared'))),
+        acts = list(zip(T('menu'), [s.apply, lambda: s.queueView() == 'go' and s.apply(), s.templates, s.chatView, lambda: s.recommend(s.cleanCats),
+                                    lambda: s.selectAll(s.cleanCats), lambda: (s.pend.clear(), s.say('P-chan', T('say.queueCleared'))),
                                     s.rescan, s.pickLang, s.help, s.credits, None]))
         sel = 0
         s.tmo(3000)
@@ -1483,7 +1483,7 @@ class UI:
             elif k in ('c', 'C', 'с', 'С'):
                 s.recommend([s.cats[s.ci]])
             elif k in ('p', 'P', 'з', 'З'):
-                s.recommend(s.cats)
+                s.recommend(s.cleanCats)
             elif k in ('u', 'U', 'г', 'Г'):
                 s.pend.clear()
                 s.say('P-chan', T('say.queueCleared'))

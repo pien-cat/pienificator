@@ -11,6 +11,7 @@ def tid(t):
 
 
 def builtins(tws):
+    tws = [t for t in tws if t.section == 'cleaning']
     rec = [t for t in tws if not t.action and t.rec]
     out = [
         ('Recommended', 'on', [tid(t) for t in rec]),
