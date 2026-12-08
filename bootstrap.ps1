@@ -9,6 +9,7 @@ param(
     [switch]$dryRun,
     [switch]$noUpdate,
     [switch]$yes,
+    [string]$lang = '',
     [string]$updateUrl = 'https://pien-cat.github.io/version.json'
 )
 $ErrorActionPreference = 'Stop'
@@ -33,6 +34,7 @@ if ($dryRun -and -not $fresh -and -not $env:WT_SESSION) {
         if ($noUpdate) { $a += '-noUpdate' }
         if ($noTheme) { $a += '-noTheme' }
         if ($temp) { $a += '-temp' }
+        if ($lang) { $a += '-lang', $lang }
         Start-Process $wt.Source -ArgumentList $a
         exit
     }
@@ -44,6 +46,7 @@ if (-not $dryRun -and -not $noElevate -and -not $me.IsInRole([Security.Principal
     if ($temp) { $a += '-temp' }
     if ($uninstall) { $a += '-uninstall' }
     if ($list) { $a += '-list' }
+    if ($lang) { $a += '-lang', $lang }
     $wt = Get-Command wt.exe -ErrorAction SilentlyContinue
     if ($wt) {
         try {
@@ -56,6 +59,16 @@ if (-not $dryRun -and -not $noElevate -and -not $me.IsInRole([Security.Principal
 }
 
 function say($t, $c = 'Gray') { Write-Host $t -ForegroundColor $c }
+if ($lang) {
+    $env:PIEN_LANG = $lang
+    try {
+        $cf = Join-Path $homeDir 'config.json'
+        $cfg = if (Test-Path $cf) { Get-Content $cf -Raw | ConvertFrom-Json } else { New-Object PSObject }
+        $cfg | Add-Member -NotePropertyName lang -NotePropertyValue $lang -Force
+        New-Item -ItemType Directory -Force $homeDir | Out-Null
+        [IO.File]::WriteAllText($cf, ($cfg | ConvertTo-Json), (New-Object Text.UTF8Encoding $false))
+    } catch {}
+}
 $langs = @()
 try {
     $code = $env:PIEN_LANG
@@ -247,6 +260,7 @@ try {
             if ($ok) {
                 $na = @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', (Join-Path $appDir 'bootstrap.ps1'), '-homeDir', $homeDir, '-fresh', '-noUpdate', '-noElevate', '-updateUrl', $updateUrl)
                 foreach ($sw in 'noTheme', 'list', 'dryRun', 'yes') { if ((Get-Variable $sw -ValueOnly)) { $na += "-$sw" } }
+                if ($lang) { $na += '-lang', $lang }
                 & powershell.exe @na
                 return
             }
