@@ -164,7 +164,7 @@ class UI:
     def startMenu(s):
         acts = list(zip(T('menu'), [s.apply, lambda: s.queueView() == 'go' and s.apply(), s.templates, s.chatView, lambda: s.recommend(s.cats),
                                     lambda: s.selectAll(s.cats), lambda: (s.pend.clear(), s.say('P-chan', T('say.queueCleared'))),
-                                    s.rescan, s.help, s.credits, None]))
+                                    s.rescan, s.pickLang, s.help, s.credits, None]))
         sel = 0
         s.scr.timeout(3000)
         while True:
