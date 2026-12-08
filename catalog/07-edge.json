@@ -1,5 +1,6 @@
 {
   "cat": "Edge",
+  "section": "cleaning",
   "tags": ["gauge:nags", "privacy"],
   "exe": "%ProgramFiles(x86)%\\Microsoft\\Edge\\Application\\msedge.exe",
   "tweaks": [

@@ -1,5 +1,6 @@
 {
   "cat": "Search",
+  "section": "cleaning",
   "tags": ["gauge:nags", "privacy", "shell"],
   "exe": "%SystemRoot%\\explorer.exe",
   "tweaks": [

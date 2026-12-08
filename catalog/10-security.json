@@ -1,5 +1,6 @@
 {
   "cat": "Security",
+  "section": "cleaning",
   "tags": ["reboot"],
   "tweaks": [
     {"type": "svc", "name": "Print Spooler off", "svcs": {"Spooler": "auto"}, "exe": "%SystemRoot%\\System32\\printui.exe"},

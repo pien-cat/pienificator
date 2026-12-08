@@ -1,5 +1,6 @@
 {
   "cat": "Copilot & AI",
+  "section": "cleaning",
   "tags": ["gauge:spying", "privacy"],
   "tweaks": [
     {"type": "reg", "name": "Turn off Windows Copilot", "vals": [

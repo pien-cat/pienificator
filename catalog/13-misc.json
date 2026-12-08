@@ -1,5 +1,6 @@
 {
   "cat": "Misc",
+  "section": "cleaning",
   "tweaks": [
     {"type": "code", "name": "Remove OneDrive", "rec": false, "exe": "%LOCALAPPDATA%\\Microsoft\\OneDrive\\OneDrive.exe"},
     {"type": "reg", "name": "Hardware clock in UTC", "exe": "%SystemRoot%\\System32\\timedate.cpl", "vals": [

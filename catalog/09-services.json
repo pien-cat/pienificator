@@ -1,5 +1,6 @@
 {
   "cat": "Services",
+  "section": "cleaning",
   "tags": ["reboot"],
   "tweaks": [
     {"type": "svc", "name": "Xbox services", "svcs": {"XblAuthManager": "demand", "XblGameSave": "demand", "XboxNetApiSvc": "demand", "XboxGipSvc": "demand"}, "tags": ["xbox"]},

@@ -1,5 +1,6 @@
 {
   "cat": "Components",
+  "section": "cleaning",
   "tags": ["gauge:bloat", "reboot"],
   "tweaks": [
     {"type": "cap", "name": "Steps Recorder", "cap": "App.StepsRecorder", "exe": "%SystemRoot%\\System32\\psr.exe"},

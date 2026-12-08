@@ -1,5 +1,6 @@
 {
   "cat": "Apps",
+  "section": "cleaning",
   "tags": ["gauge:bloat"],
   "tweaks": [
     {"type": "appx", "name": "Copilot app", "pkg": "Microsoft.Copilot"},

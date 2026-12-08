@@ -1,5 +1,6 @@
 {
   "cat": "Telemetry",
+  "section": "cleaning",
   "tags": ["gauge:spying", "privacy"],
   "tweaks": [
     {"type": "reg", "name": "Minimum diagnostic data", "vals": [

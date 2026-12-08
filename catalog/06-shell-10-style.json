@@ -1,5 +1,6 @@
 {
   "cat": "Shell 10-style",
+  "section": "cleaning",
   "tags": ["shell"],
   "exe": "%SystemRoot%\\explorer.exe",
   "tweaks": [

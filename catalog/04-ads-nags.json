@@ -1,5 +1,6 @@
 {
   "cat": "Ads & nags",
+  "section": "cleaning",
   "tags": ["gauge:nags", "privacy", "shell"],
   "tweaks": [
     {"type": "reg", "name": "Kill content delivery", "vals": [

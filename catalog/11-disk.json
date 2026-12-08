@@ -1,5 +1,6 @@
 {
   "cat": "Disk",
+  "section": "cleaning",
   "tags": ["reboot"],
   "tweaks": [
     {"type": "code", "name": "Hibernation off", "exe": "%SystemRoot%\\System32\\powercfg.cpl"},

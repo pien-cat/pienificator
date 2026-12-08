@@ -1,5 +1,6 @@
 {
   "cat": "Updates",
+  "section": "cleaning",
   "tags": ["gauge:nags", "updates"],
   "tweaks": [
     {"type": "code", "name": "Block Windows Update (Store-safe)", "risk": 2},
