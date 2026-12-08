@@ -451,16 +451,19 @@ class UI:
             except curses.error:
                 pass
 
+    def modal(s, y, x, h, w):
+        s.veil()
+        if s.dlgClr != ('veil', y, x, h, w):
+            s.dlgClr = ('veil', y, x, h, w)
+            s.scr.clearok(True)
+
     def bigBox(s, title, foot, wmax=110):
         s.draw(paint=False, flush=False)
-        s.veil()
         s.dhit = []
         H, W = s.scr.getmaxyx()
         w, h = min(W - 4, wmax), max(10, H - 5)
         y0, x0 = 2, (W - w) // 2
-        if s.dlgClr != ('veil', y0, x0, h, w):
-            s.dlgClr = ('veil', y0, x0, h, w)
-            s.scr.clearok(True)
+        s.modal(y0, x0, h, w)
         s.dhit.append((y0, x0, h, w, ('dialog',)))
         return (y0, x0, h, w), s.frame(y0, x0, h, w, title, True, foot)
 
@@ -1261,16 +1264,13 @@ class UI:
         try:
             while pick is None:
                 s.draw(paint=False, flush=False)
-                s.veil()
                 s.dhit = []
                 H, W = s.scr.getmaxyx()
                 title = ' / '.join(dict.fromkeys(p for _, _, p in langs if p)) or 'language'
                 w = min(W - 4, max(len(title) + 14, max(len(n) for _, n, _ in langs) + fw + 12))
                 h = min(H - 3, len(langs) * (fh + 1) + 3)
                 y0, x0 = (H - h) // 2, (W - w) // 2
-                if s.dlgClr != ('lang', y0, x0, h, w):
-                    s.dlgClr = ('lang', y0, x0, h, w)
-                    s.scr.clearok(True)
+                s.modal(y0, x0, h, w)
                 iy, ix, ih, iw = s.frame(y0, x0, h, w, title, True, 'Enter OK')
                 art = []
                 for i, (code, name, _) in enumerate(langs):
