@@ -1,4 +1,4 @@
-import json, os, subprocess, tempfile, winreg
+import json, os, re, subprocess, tempfile, threading, winreg
 
 
 HKLM, HKCU = winreg.HKEY_LOCAL_MACHINE, winreg.HKEY_CURRENT_USER
@@ -109,6 +109,57 @@ def psOk(script, timeout=900):
         raise RuntimeError((e or o).strip().splitlines()[-1] if (e or o).strip() else f'exit {rc}')
     warn = e.strip().splitlines()
     return warn[0][:120] if warn else ''
+
+
+LIVE = {'line': '', 'pct': None}
+
+
+UNITS = {'B': 1, 'KB': 1 << 10, 'MB': 1 << 20, 'GB': 1 << 30}
+
+
+def liveLine(raw, tail):
+    s = dec(raw).replace('\x00', '').strip()
+    if not s:
+        return
+    m = re.search(r'([\d.]+)\s*(B|KB|MB|GB)\s*/\s*([\d.]+)\s*(B|KB|MB|GB)', s)
+    if m and float(m[3]):
+        LIVE['pct'] = min(100.0, float(m[1]) * UNITS[m[2]] * 100 / (float(m[3]) * UNITS[m[4]]))
+    else:
+        m = re.search(r'(\d{1,3}(?:\.\d+)?)\s*%', s)
+        if m:
+            LIVE['pct'] = min(100.0, float(m[1]))
+    text = re.sub(r'[▀-▟■-◿#=\-\\|/]{3,}', '', s).strip()
+    if re.search(r'[^\W\d_]{3}', text):
+        LIVE['line'] = text
+        tail.append(text)
+        del tail[:-20]
+
+
+def runLive(cmd, timeout=1800):
+    LIVE.update(line='', pct=None)
+    p = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, creationflags=NOWIN)
+    killer = threading.Timer(timeout, p.kill)
+    killer.start()
+    buf, tail = b'', []
+    try:
+        while True:
+            ch = p.stdout.read1(512)
+            if not ch:
+                break
+            parts = re.split(rb'[\r\n]', buf + ch)
+            buf = parts.pop()
+            for raw in parts:
+                liveLine(raw, tail)
+        liveLine(buf, tail)
+        return p.wait(), tail
+    finally:
+        killer.cancel()
+
+
+def runLiveOk(cmd, timeout=1800, ok=(0,)):
+    rc, tail = runLive(cmd, timeout)
+    if rc not in ok:
+        raise RuntimeError((tail or [f'exit {rc}'])[-1][:160])
 
 
 def runOk(cmd, timeout=600):
