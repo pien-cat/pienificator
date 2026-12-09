@@ -3,7 +3,7 @@ from . import journal
 from .config import APPDIR, DRY, HOME, KEEP, LNK, MODE
 from .lang import T, tw
 from .journal import pfnGuess, regRestore, regSnap, storeInstall
-from .sysutil import DW, HKCU, HKLM, P, SZ, psOk, q, regDel, regDelTree, regGet, regKeyExists, regKeys, regSet, run, runOk
+from .sysutil import DW, HKCU, HKLM, P, SZ, psOk, q, regDel, regDelTree, regGet, regKeyExists, regKeys, regSet, run, runLiveOk, runOk
 
 
 WU = r'SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate'
@@ -231,8 +231,8 @@ def installed(pattern):
 
 def wingetTw(cat, wid, match, name, **kw):
     def cmd(verb, *extra):
-        return lambda: runOk(['winget', verb, '--id', wid, '-e', '--source', 'winget', '--silent', '--disable-interactivity',
-                              '--accept-source-agreements', *extra], 1800)
+        return lambda: runLiveOk(['winget', verb, '--id', wid, '-e', '--source', 'winget', '--silent', '--disable-interactivity',
+                                  '--accept-source-agreements', *extra], 1800)
 
     def check():
         r = installed(match)
@@ -257,9 +257,7 @@ LNKBAK = os.path.join(HOME, 'backup', 'startmenu')
 
 
 def runRc(cmd, timeout=1800, ok=(0, 3010)):
-    rc, o, e = run(cmd, timeout)
-    if rc not in ok:
-        raise RuntimeError(((e or o).replace('\x00', '').strip().splitlines() or [f'exit {rc}'])[-1][:160])
+    runLiveOk(cmd, timeout, ok)
 
 
 def wslState():
