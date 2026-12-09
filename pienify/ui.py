@@ -6,7 +6,7 @@ from .icons import catIcon, pfnMap, realIcon
 from .images import blocks, cover, fit, onBg, pngLoad, scaleNearest, shade, sixel
 from .lang import T, cat as catName
 from .mascot import Mascot
-from .sysutil import HKLM, probe, regGet
+from .sysutil import HKLM, LIVE, probe, regGet
 from .term import applyPalette, conWrite, isGo, mascotMode, maximize, winState
 from .templates import builtins, plan, save, tid, userList
 from .tweaks import NA, R, doApply
@@ -28,6 +28,9 @@ TABS = [('menu', '≡ ', None), ('tweaks', '', 'tweaks'), ('about', '♥ ', 'sta
 
 
 FLAGS = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'assets', 'flags')
+
+
+SPIN = '|/-\\'
 
 
 DESK = '  .     *       .            +      .   '
@@ -86,6 +89,7 @@ class UI:
         s.guide = Mascot('guide')
         s.guide.whole, s.guide.noBg, s.guide.cell = True, False, mascot.cell
         s.tmoV = 3000
+        s.artT = 0
         s.hit, s.dhit, s.lastClick = [], [], (0, None)
         try:
             curses.mousemask(curses.ALL_MOUSE_EVENTS)
@@ -872,9 +876,25 @@ class UI:
         reboot = False
         log = []
         for i, (t, w) in enumerate(lst, 1):
-            s.workDialog(t, i, len(lst), ok, bad, log)
+            res, t0 = {}, time.time()
+            LIVE.update(line='', pct=None)
+
+            def job(t=t, w=w):
+                try:
+                    res['note'] = doApply(t, w)
+                except Exception as e:
+                    res['err'] = e
+
+            th = threading.Thread(target=job, daemon=True)
+            th.start()
+            s.tmo(250)
+            while th.is_alive():
+                s.workDialog(t, i, len(lst), ok, bad, log, t0)
+                s.key()
             try:
-                note = doApply(t, w)
+                if 'err' in res:
+                    raise res['err']
+                note = res.get('note')
                 s.say('P-chan', T('say.ok', name=t.label) + (f' ({note})' if note else ''), 'on')
                 log.append(('on', T('log.ok', sign='+' if w else '-', name=t.label)))
                 ok += 1
@@ -966,7 +986,7 @@ class UI:
         art = s.workGeom(*s.scr.getmaxyx())[5]
         s.work.later(mode, *art)
 
-    def workDialog(s, t, i, n, ok, bad, log):
+    def workDialog(s, t, i, n, ok, bad, log, t0=None):
         s.draw(paint=False, flush=False)
         s.dhit = []
         H, W = s.scr.getmaxyx()
@@ -983,8 +1003,13 @@ class UI:
         if t:
             s.put(y, rx, t.label, s.a('cyan') | curses.A_BOLD, rw)
             s.put(y + 1, rx, f'[{catName(t.cat)}]', s.a('dim'), rw)
+        if t and t0:
+            el = int(time.time() - t0)
+            sub = f" {LIVE['pct']:.0f}%" if LIVE['pct'] is not None else ''
+            s.put(y + 2, rx, SPIN[int(time.time() * 4) % 4] + f' {el // 60}:{el % 60:02d}{sub}  {LIVE["line"]}', s.a('dim'), rw)
         y += 3
-        pct = (i - 1) * 100 // n if t else 100
+        part = (LIVE['pct'] or 0) / 100 if t and t0 else 0
+        pct = int((i - 1 + part) * 100 / n) if t else 100
         s.bar(y, rx, pct, max(10, rw - 6), 'on')
         s.put(y, rx + max(10, rw - 6) + 1, f'{pct:3d}%', s.a('on'))
         y += 2
@@ -998,7 +1023,8 @@ class UI:
         s.flip()
         s.burst = 4
         mode = mascotMode(s.mmode)
-        if mode != 'off':
+        if mode != 'off' and (not t0 or time.time() - s.artT > 2):
+            s.artT = time.time()
             try:
                 conWrite(s.work.render(mode, *art))
             except Exception:
