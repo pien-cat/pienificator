@@ -152,7 +152,7 @@ if ($uninstall) {
     Remove-Item $lnk -Force -ErrorAction SilentlyContinue
     if (Test-Path $homeDir) { Remove-Item $homeDir -Recurse -Force }
     say ((tr 'removed') -f $homeDir) Green
-    Read-Host (tr 'enter')
+    pause2
     exit
 }
 
