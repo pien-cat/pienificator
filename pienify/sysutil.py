@@ -1,4 +1,5 @@
-import json, os, re, subprocess, tempfile, threading, winreg
+import json, os, re, subprocess, tempfile, threading, time, winreg
+from .config import HOME, MODE
 
 
 HKLM, HKCU = winreg.HKEY_LOCAL_MACHINE, winreg.HKEY_CURRENT_USER
@@ -135,6 +136,17 @@ def liveLine(raw, tail):
         del tail[:-20]
 
 
+def logCmd(cmd, rc, tail):
+    if MODE != 'persistent':
+        return
+    try:
+        os.makedirs(os.path.join(HOME, 'logs'), exist_ok=True)
+        with open(os.path.join(HOME, 'logs', 'commands.log'), 'a', encoding='utf-8') as f:
+            f.write(f"[{time.strftime('%Y-%m-%d %H:%M:%S')}] {' '.join(cmd)} -> {rc}\n" + ''.join(f'    {l}\n' for l in tail))
+    except OSError:
+        pass
+
+
 def runLive(cmd, timeout=1800):
     LIVE.update(line='', pct=None)
     p = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, creationflags=NOWIN)
@@ -151,7 +163,9 @@ def runLive(cmd, timeout=1800):
             for raw in parts:
                 liveLine(raw, tail)
         liveLine(buf, tail)
-        return p.wait(), tail
+        rc = p.wait()
+        logCmd(cmd, rc, tail)
+        return rc, tail
     finally:
         killer.cancel()
 
