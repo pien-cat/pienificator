@@ -263,7 +263,9 @@ def runRc(cmd, timeout=1800, ok=(0, 3010)):
 def wslState():
     if not P.get('wsl') and 'MicrosoftCorporationII.WindowsSubsystemForLinux' not in (P.get('appx') or []):
         return False
-    return True if (P.get('feats') or {}).get('VirtualMachinePlatform') in (None, 'Enabled') else None
+    if P.get('rebootPending') or (P.get('feats') or {}).get('VirtualMachinePlatform') not in (None, 'Enabled'):
+        return None
+    return True
 
 
 def distroTw(cat, distro, name, **kw):

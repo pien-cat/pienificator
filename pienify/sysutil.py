@@ -194,6 +194,7 @@ foreach ($t in (Get-ScheduledTask -ErrorAction SilentlyContinue)) { $r.tasks[$t.
 try { $r.fwPublic = "$((Get-NetFirewallProfile -Name Public -ErrorAction Stop).AllowInboundRules)" } catch { $r.fwPublic = $null }
 try { $o = (dism.exe /Online /Get-ReservedStorageState /English) -join "`n"; $r.reserved = if ($o -match 'Reserved storage is (\w+)') { $Matches[1].ToLower() } else { $null } } catch { $r.reserved = $null }
 $r.onedrive = (Test-Path "$env:LOCALAPPDATA\Microsoft\OneDrive\OneDrive.exe") -or (Test-Path "$env:ProgramFiles\Microsoft OneDrive\OneDrive.exe")
+$r.rebootPending = Test-Path 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Component Based Servicing\RebootPending'
 $env:WSL_UTF8 = '1'
 $wslExe = "$env:ProgramFiles\WSL\wsl.exe"
 $r.wsl = Test-Path $wslExe
