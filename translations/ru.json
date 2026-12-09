@@ -255,7 +255,8 @@
   "welcome.lang": "язык:",
   "welcome.full": "всегда запускать развёрнутым",
   "welcome.go": "[ поехали! ]",
-  "guide.head": "как пользоваться Pienify"
+  "guide.head": "как пользоваться Pienify",
+  "err.distro": "{name} не появился в WSL после установки: {e}"
  },
  "boot": {
   "title": "Pienify! ~ pien (;_;)",

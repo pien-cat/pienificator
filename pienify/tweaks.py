@@ -3,7 +3,7 @@ from . import journal
 from .config import APPDIR, DRY, HOME, KEEP, LNK, MODE
 from .lang import T, tw
 from .journal import pfnGuess, regRestore, regSnap, storeInstall
-from .sysutil import DW, HKCU, HKLM, P, SZ, psOk, q, regDel, regDelTree, regGet, regKeyExists, regKeys, regSet, run, runLiveOk, runOk
+from .sysutil import DW, HKCU, HKLM, LIVE, P, SZ, psOk, q, regDel, regDelTree, regGet, regKeyExists, regKeys, regSet, run, runLiveOk, runOk
 
 
 WU = r'SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate'
@@ -273,8 +273,14 @@ def distroTw(cat, distro, name, **kw):
         d = P.get('wslDistros')
         return d is not None and distro.lower() in (x.lower() for x in d)
 
-    t = Tw(cat, name, check, lambda: runRc(['wsl.exe', '--install', '-d', distro, '--no-launch', '--web-download']),
-           lambda: runRc(['wsl.exe', '--unregister', distro]), **kw)
+    def on():
+        runRc(['wsl.exe', '--install', '-d', distro, '--no-launch', '--web-download'])
+        rc, o, e = run(['wsl.exe', '-l', '-q'])
+        P['wslDistros'] = [x.strip() for x in (o + e).replace('\x00', '').splitlines() if x.strip()] if rc == 0 else []
+        if not check():
+            raise RuntimeError(T('err.distro', name=distro, e=LIVE['line'] or f'wsl exit {rc}'))
+
+    t = Tw(cat, name, check, on, lambda: runRc(['wsl.exe', '--unregister', distro]), **kw)
     t.suffix = ('wsl.distro.desc', {})
     t.tr()
     return t

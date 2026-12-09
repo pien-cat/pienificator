@@ -255,7 +255,8 @@
   "welcome.lang": "language:",
   "welcome.full": "always start maximized",
   "welcome.go": "[ let's go! ]",
-  "guide.head": "how to drive Pienify"
+  "guide.head": "how to drive Pienify",
+  "err.distro": "{name} did not show up in WSL after install: {e}"
  },
  "boot": {
   "title": "Pienify! ~ pien (;_;)",
